@@ -85,3 +85,29 @@ def test_normalize_mobile(raw, expected):
 def test_normalize_mobile_rejects_landline():
     with pytest.raises(ValueError):
         normalize_indian_mobile("044 2496 1234")
+
+
+def test_create_admin_can_prompt_for_database_url(tmp_path, monkeypatch, capsys):
+    from sqlalchemy import select
+
+    from app.core.database import Base, make_engine, make_session_factory
+    from app.models import AdminUser
+    from scripts import create_admin
+
+    url = f"sqlite:///{tmp_path / 'hosted.db'}"
+    engine = make_engine(url)
+    Base.metadata.create_all(engine)
+    answers = iter([f"'{url}'", "a long enough password", "a long enough password"])
+    monkeypatch.setattr(create_admin.getpass, "getpass", lambda prompt="": next(answers))
+    assert create_admin.main(["Doctor@Example.com", "--ask-database-url"]) == 0
+    with make_session_factory(engine)() as db:
+        user = db.scalar(select(AdminUser))
+    assert user.email == "doctor@example.com" and user.role == "admin"
+    assert "Created admin account" in capsys.readouterr().out
+
+
+def test_create_admin_rejects_non_url_input(monkeypatch, capsys):
+    from scripts import create_admin
+
+    monkeypatch.setattr(create_admin.getpass, "getpass", lambda prompt="": "not a url")
+    assert create_admin.main(["doctor@example.com", "--ask-database-url"]) == 2

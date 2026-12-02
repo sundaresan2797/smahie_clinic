@@ -92,16 +92,65 @@ function showAlert(form, message) {
   alert.hidden = !message;
 }
 
+// Builds the WhatsApp text from what the patient entered. The free-text
+// message is left out because it may contain health details.
+function whatsappMessage(form, clinicName) {
+  const value = (name) => form.elements[name]?.value?.trim() || '';
+  const lines = [`Hello ${clinicName}, I have requested an appointment on your website.`, ''];
+  const add = (label, text) => { if (text) lines.push(`${label}: ${text}`); };
+  add('Name', value('full_name'));
+  add('Mobile', value('phone'));
+  const date = value('preferred_date');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const [y, m, d] = date.split('-').map(Number);
+    add('Preferred date', new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+    }));
+  }
+  const session = form.querySelector('[name="preferred_session"]:checked')?.closest('.session-option');
+  if (session) {
+    const name = $('.session-option__name', session)?.textContent.trim();
+    const hours = $('.session-option__time', session)?.textContent.trim();
+    add('Session', hours ? `${name} (${hours})` : name);
+  }
+  const time = form.elements.preferred_time;
+  if (time?.value) add('Preferred time', time.selectedOptions[0]?.textContent.trim());
+  return lines.join('\n');
+}
+
+function fillWhatsapp(form, success) {
+  const link = $('[data-whatsapp-link]', success);
+  if (!link?.dataset.whatsapp) return '';
+  const text = whatsappMessage(form, link.dataset.clinic || 'the clinic');
+  link.href = `https://wa.me/${link.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+  const note = $('[data-whatsapp-note]', success);
+  if (note) note.hidden = false;
+  return link.href;
+}
+
+// Opens WhatsApp in this tab as soon as the request is saved: a new tab would be
+// blocked as a pop-up because it no longer follows the click directly. The
+// address is switched to the confirmation page first, so Back returns there
+// instead of to an empty form.
+function openWhatsapp(url, returnUrl) {
+  if (returnUrl) {
+    try { history.replaceState(null, '', returnUrl); } catch { /* keep the current address */ }
+  }
+  window.location.assign(url);
+}
+
 function showSuccess(form, message) {
   const card = form.closest('.form-card');
   const success = card && $('[data-form-success]', card);
   if (!success) return;
+  const whatsappUrl = fillWhatsapp(form, success);
   const text = $('[data-form-success-text]', success);
   if (text && message) text.textContent = message;
   form.hidden = true;
   success.hidden = false;
   success.focus({ preventScroll: true });
   card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (whatsappUrl) openWhatsapp(whatsappUrl, form.dataset.successUrl);
 }
 
 function linkSessionAndTime(form) {

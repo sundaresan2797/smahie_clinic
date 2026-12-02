@@ -3,7 +3,7 @@
 aria-describedby="{% if hint %}{{ name }}-hint {% endif %}{{ name }}-error"{% if errors.get(name) %} aria-invalid="true"{% endif %}
 {%- endmacro %}
 <div class="form-card" id="appointment-form">
-  <form class="soc-form" method="post" action="/appointment" novalidate data-ajax-form data-endpoint="/api/appointments">
+  <form class="soc-form" method="post" action="/appointment" novalidate data-ajax-form data-endpoint="/api/appointments" data-success-url="/appointment/received">
     <input type="hidden" name="form_token" value="{{ form_token }}">
     <div class="hp-field" aria-hidden="true">
       <label for="appt-website">Leave this field empty</label>
@@ -105,6 +105,9 @@ aria-describedby="{% if hint %}{{ name }}-hint {% endif %}{{ name }}-error"{% if
         <span class="btn-soc__icon">{{ ui.icon('arrow-right', size=16) }}</span>
       </button>
       <p class="form-submit__note">{{ ui.icon('shield', size=16) }} This is a request, not a confirmed booking. The clinic team will call you to confirm availability.</p>
+      {% if clinic.whatsapp_digits %}
+      <p class="form-submit__note js-only" data-whatsapp-hint>{{ ui.icon('chat', size=16) }} After you send this, WhatsApp opens with your details filled in, so you can send them to the clinic too.</p>
+      {% endif %}
     </div>
   </form>
 
@@ -113,6 +116,7 @@ aria-describedby="{% if hint %}{{ name }}-hint {% endif %}{{ name }}-error"{% if
     <h2 class="form-success__title">Request received</h2>
     <p class="form-success__text" data-form-success-text>Your appointment request has been received. Our clinic team will contact you to confirm the availability.</p>
     <p class="form-success__hint">If you need to speak to us sooner, call <a href="{{ clinic.tel_href }}">{{ clinic.phone_display }}</a>.</p>
+    {% if clinic.whatsapp_digits %}{% include "components/whatsapp_send.html" %}{% endif %}
     <a class="btn-soc btn-soc--ghost btn-soc--sm" href="/">Back to home</a>
   </div>
 </div>

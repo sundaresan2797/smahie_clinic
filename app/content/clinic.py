@@ -50,6 +50,7 @@ class Clinic:
     maps_url: str | None = None
     email: str | None = None
     whatsapp_e164: str | None = None
+    whatsapp_confirmed: bool = False
     consultation_days: str | None = None
     consultation_fee: str | None = None
     hospital_affiliations: tuple[str, ...] = field(default_factory=tuple)
@@ -64,6 +65,11 @@ class Clinic:
 
     def session(self, key: str) -> ConsultationSession | None:
         return next((s for s in self.sessions if s.key == key), None)
+
+    @property
+    def whatsapp_digits(self) -> str | None:
+        """Number in the form wa.me links expect (country code, no '+')."""
+        return self.whatsapp_e164.lstrip("+") if self.whatsapp_e164 else None
 
     @property
     def pending_items(self) -> list[str]:
@@ -82,6 +88,8 @@ class Clinic:
             items.append("Current hospital affiliations")
         if not self.whatsapp_e164:
             items.append("WhatsApp number (if the clinic uses one)")
+        elif not self.whatsapp_confirmed:
+            items.append("Confirm the WhatsApp number used by the 'Send on WhatsApp' button")
         return items
 
 
@@ -127,7 +135,10 @@ CLINIC = Clinic(
         ConsultationSession("morning", "Morning", time(10, 0), time(13, 0), "10:00 AM – 1:00 PM"),
         ConsultationSession("evening", "Evening", time(17, 0), time(20, 30), "5:00 PM – 8:30 PM"),
     ),
-    # TODO(clinic): street_address, postal_code, maps_url, email, whatsapp_e164,
+    # Assumed to be the appointment line; used by the "Send on WhatsApp" button.
+    # TODO(clinic): confirm this number is on WhatsApp, then set whatsapp_confirmed=True.
+    whatsapp_e164="+919445489809",
+    # TODO(clinic): street_address, postal_code, maps_url, email,
     # consultation_days, consultation_fee, hospital_affiliations
 )
 

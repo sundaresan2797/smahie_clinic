@@ -9,6 +9,7 @@
       <h1 class="status-card__title" id="page-title">Request received</h1>
       <p class="status-card__text">Your appointment request has been received. Our clinic team will contact you to confirm the availability.</p>
       <p class="status-card__hint">Need to speak to us sooner? Call <a href="{{ clinic.tel_href }}">{{ clinic.phone_display }}</a> during consultation hours.</p>
+      {% if clinic.whatsapp_digits %}{% include "components/whatsapp_send.html" %}{% endif %}
       <div class="btn-row btn-row--center">
         <a class="btn-soc btn-soc--primary" href="/">Back to home</a>
         <a class="btn-soc btn-soc--ghost" href="/faq">Patient information</a>

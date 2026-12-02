@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -99,7 +100,13 @@ def test_appointment_form_client_validation(page: Page, live_server):
 
 
 def test_appointment_form_submits_successfully(page: Page, live_server):
+    # Stand-in for WhatsApp so the test never leaves the machine.
+    page.route(
+        "https://wa.me/**",
+        lambda route: route.fulfill(status=200, content_type="text/html", body="<title>WhatsApp stub</title>"),
+    )
     page.goto(live_server + "/appointment", wait_until="networkidle")
+    expect(page.locator("[data-whatsapp-hint]")).to_be_visible()
     page.fill("#full_name", "Lakshmi Narayanan")
     page.fill("#phone", "98400 12345")
     min_date = page.get_attribute("#preferred_date", "min")
@@ -111,10 +118,29 @@ def test_appointment_form_submits_successfully(page: Page, live_server):
     page.fill("#message", "Right shoulder pain for two months.")
     page.locator("input[name=consent]").check()
     page.get_by_role("button", name="Send Appointment Request").click()
-    success = page.locator("[data-form-success]")
-    expect(success).to_be_visible(timeout=8000)
-    expect(success).to_contain_text("contact you to confirm the availability")
-    expect(success).to_be_focused()
+
+    # Once the request is saved, WhatsApp opens straight away in the same tab,
+    # with the patient's details but not their free-text message.
+    page.wait_for_url(re.compile(r"^https://wa\.me/"), timeout=8000)
+    url = page.url
+    assert url.startswith("https://wa.me/919445489809?text=")
+    text = parse_qs(urlsplit(url).query)["text"][0]
+    assert text.startswith("Hello SMAHIE ORTHO CARE, I have requested an appointment")
+    for expected in (
+        "Name: Lakshmi Narayanan",
+        "Mobile: 98400 12345",
+        "Session: Evening (5:00 PM",
+        "Preferred time: 5:30 PM",
+    ):
+        assert expected in text
+    assert "Preferred date: " in text and max_date[:4] in text
+    assert "shoulder" not in text
+
+    # Back from WhatsApp shows the confirmation, not an empty form.
+    page.go_back()
+    expect(page).to_have_url(live_server + "/appointment/received")
+    expect(page.get_by_text("Request received").first).to_be_visible()
+    expect(page.get_by_text("contact you to confirm the availability").first).to_be_visible()
 
 
 def test_selecting_time_selects_its_session(page: Page, live_server):

@@ -1,0 +1,15 @@
+{# "Send on WhatsApp" button shown after an appointment request.
+   Without JavaScript it opens WhatsApp with a general message; with JavaScript
+   (forms.js) the message is filled in with the details the patient just entered,
+   and WhatsApp opens by itself as soon as the request is saved.
+   The patient sends it from their own WhatsApp — the website never sends it. #}
+{% import "components/macros.html" as ui with context %}
+{% set wa_default = "Hello " ~ clinic.name ~ ", I have just sent an appointment request on your website." %}
+<div class="whatsapp-send">
+  <p class="whatsapp-send__text">You can also send your request details to the clinic on WhatsApp.</p>
+  <a class="btn-soc btn-soc--whatsapp" data-whatsapp-link data-whatsapp="{{ clinic.whatsapp_digits }}" data-clinic="{{ clinic.name }}"
+     href="https://wa.me/{{ clinic.whatsapp_digits }}?text={{ wa_default | urlencode }}" target="_blank" rel="noopener">
+    {{ ui.icon('chat', size=20) }} Send on WhatsApp<span class="visually-hidden"> (opens WhatsApp in a new tab)</span>
+  </a>
+  <p class="whatsapp-send__note" data-whatsapp-note hidden>Opening WhatsApp with your details filled in — just press Send. If it does not open, tap the button above.</p>
+</div>

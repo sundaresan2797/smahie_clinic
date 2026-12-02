@@ -257,4 +257,5 @@ code {
 /* Bootstrap's reboot uses [hidden] { display: none !important }, so this must be !important too. */
 .no-js .anatomy__panel[hidden] { display: block !important; margin-bottom: 1rem; }
 .no-js .menu-toggle, .no-js .back-to-top { display: none; }
+.no-js .js-only { display: none; }
 .no-js .primary-nav { display: block; }

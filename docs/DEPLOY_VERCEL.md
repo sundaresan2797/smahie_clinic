@@ -66,13 +66,17 @@ Check `https://<your-project>.vercel.app/health` → `{"status":"ok","database":
 
 ### 5. Create the first admin account
 
-Copy the database connection string from Vercel → **Storage** → your database →
-**Quickstart / .env.local** (`DATABASE_URL`), then on your Mac:
+Copy the database connection string from Vercel → **Storage** → your database
+(`DATABASE_URL`, "Show secret"), then on your Mac run:
 
 ```bash
-DATABASE_URL='postgres://...paste...' ./venv/bin/python -m scripts.create_admin doctor@example.com
-DATABASE_URL='postgres://...paste...' ./venv/bin/python -m scripts.create_admin reception@example.com --role staff
+./venv/bin/python -m scripts.create_admin doctor@example.com --ask-database-url
+./venv/bin/python -m scripts.create_admin reception@example.com --role staff --ask-database-url
 ```
+
+Paste the connection string **only at the hidden prompt** — never type it into the command
+itself, where it would be saved in your shell history. If a connection string is ever exposed,
+replace it (reset the database password in Neon, or recreate the database) before storing data.
 
 Sign in at `https://<your-project>.vercel.app/admin`.
 
