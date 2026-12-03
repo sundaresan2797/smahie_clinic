@@ -1,0 +1,62 @@
+{# Patient reviews from the clinic's Google listing. Cards share one size and a
+   long review scrolls inside its card. Without JavaScript every review is
+   shown in full in a grid. #}
+{% import "components/macros.html" as ui with context %}
+{% if reviews %}
+{% set ratings = reviews | map(attribute='rating') | reject('none') | list %}
+{% set all_five_star = ratings | length == reviews | length and ratings | min == 5 %}
+<section class="reviews" id="reviews" aria-labelledby="reviews-title" data-reviews tabindex="-1">
+  <div class="container-xl">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow--light" data-anim="fade">Patient reviews</p>
+        <h2 class="section-title" id="reviews-title" data-anim="lines">Trusted by Patients &amp; <em>Families</em></h2>
+      </div>
+      <div class="section-head__aside" data-anim="up">
+        {% if all_five_star %}
+        <div class="reviews__summary">
+          {{ ui.stars(5, size=20) }}
+          <p><strong>5-star reviews</strong> on Google</p>
+        </div>
+        {% endif %}
+        <p>What patients and their families have written about {{ doctor.name }}.</p>
+        {% if clinic.reviews_link %}<a class="text-link reviews__google" href="{{ clinic.reviews_link }}" target="_blank" rel="noopener">Read all reviews on Google {{ ui.icon('external', size=16) }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+      </div>
+    </div>
+
+    <div class="reviews__viewport" role="region" aria-label="Patient reviews" tabindex="0" data-reviews-track data-anim="up">
+      <ul class="reviews__list">
+        {% for review in reviews %}
+        <li class="reviews__item">
+          <figure class="review-card" data-review>
+            <div class="review-card__top">
+              {% if review.rating %}{{ ui.stars(review.rating, size=18) }}{% endif %}
+              <span class="review-card__source">{{ review.source }} review</span>
+            </div>
+            <p class="review-card__highlight">{{ review.highlight }}</p>
+            <blockquote class="review-card__text" data-review-text>
+              {% for paragraph in review.text %}<p>{{ paragraph }}</p>{% endfor %}
+            </blockquote>
+            <figcaption class="review-card__by">
+              <span class="review-card__avatar" aria-hidden="true">{{ review.name[0] }}</span>
+              <span class="review-card__who">
+                <strong class="review-card__name">{{ review.name }}</strong>
+                <span class="review-card__meta">{{ review.treatment }}</span>
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="reviews__foot">
+      <p class="reviews__note">Shared by patients and their families on Google. Every patient is different, and results vary.</p>
+      <div class="reviews__controls" data-reviews-controls hidden>
+        <button type="button" class="reviews__nav" data-reviews-prev aria-label="Previous reviews">{{ ui.icon('chevron-left', size=22) }}</button>
+        <button type="button" class="reviews__nav" data-reviews-next aria-label="Next reviews">{{ ui.icon('chevron-right', size=22) }}</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

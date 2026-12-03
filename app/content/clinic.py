@@ -50,6 +50,10 @@ class Clinic:
     # Optional exact Google Maps link. Without it, map links search for the
     # clinic's name and address, which finds its Google listing.
     maps_url: str | None = None
+    # Optional direct link to the clinic's Google reviews (from its Google
+    # Business Profile). Without it, "Read all reviews on Google" opens the
+    # clinic's Google listing, which has a Reviews tab.
+    google_reviews_url: str | None = None
     # ---- awaiting confirmation -------------------------------------------
     email: str | None = None
     whatsapp_e164: str | None = None
@@ -82,6 +86,11 @@ class Clinic:
         if not self.street_address:
             return None
         return f"https://www.google.com/maps/search/?api=1&query={self._map_query}"
+
+    @property
+    def reviews_link(self) -> str | None:
+        """Where "Read all reviews on Google" goes."""
+        return self.google_reviews_url or self.map_link
 
     @property
     def directions_url(self) -> str | None:

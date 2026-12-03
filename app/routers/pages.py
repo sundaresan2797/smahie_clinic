@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 
 from app.content.clinic import CLINIC, DOCTOR
 from app.content.services import SERVICES, get_service
-from app.content.site import ANATOMY, FAQS, GALLERY, GALLERY_PENDING, VALUES, VISIT_STEPS
+from app.content.site import ANATOMY, FAQS, GALLERY, GALLERY_PENDING, REVIEWS, VALUES, VISIT_STEPS
 from app.core.security import issue_form_token
 from app.core.templating import templates
 from app.core.timeutil import today_ist
@@ -72,6 +72,7 @@ def home(request: Request) -> HTMLResponse:
         anatomy=ANATOMY,
         faqs=FAQS[:5],
         gallery=GALLERY[:5],
+        reviews=REVIEWS,
         services=SERVICES,
     )
 
@@ -107,7 +108,7 @@ def doctor(request: Request) -> HTMLResponse:
         breadcrumbs=[("Meet the Doctor", "/doctor")],
         jsonld=[seo.physician_jsonld(s)],
     )
-    return render(request, "pages/doctor.html", meta, page="doctor")
+    return render(request, "pages/doctor.html", meta, page="doctor", reviews=REVIEWS)
 
 
 @router.get("/services", response_class=HTMLResponse)

@@ -77,5 +77,14 @@ function initMobileMenu(lenis) {
   panel.addEventListener('hidden.bs.offcanvas', () => lenis?.start());
   const hide = () => window.bootstrap?.Offcanvas.getInstance(panel)?.hide();
   $$('a[href^="#"]', panel).forEach((a) => a.addEventListener('click', hide));
+  $$('a[href^="/#"]', panel).forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (link.pathname !== window.location.pathname || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Wait for the menu to restore page scrolling before following the fragment.
+      panel.addEventListener('hidden.bs.offcanvas', () => window.location.assign(link.href), { once: true });
+      hide();
+    });
+  });
   mq('(min-width: 1200px)').addEventListener('change', (e) => { if (e.matches) hide(); });
 }

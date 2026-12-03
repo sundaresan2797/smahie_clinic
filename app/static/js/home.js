@@ -26,6 +26,13 @@ export function initHome({ motion }) {
       return () => { cleanStory?.(); cleanPointer?.(); };
     },
   );
+
+  // The pinned story can shift a fragment target after the browser first scrolls to it.
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target) {
+    ScrollTrigger.refresh();
+    target.scrollIntoView({ behavior: 'instant' });
+  }
 }
 
 function heroIntro(gsap, SplitText) {

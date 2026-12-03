@@ -4,6 +4,11 @@
 <svg class="icon {{ cls }}" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="#{{ name if name.startswith(('s-','v-')) else 'i-' ~ name }}"/></svg>
 {%- endmacro %}
 
+{# Star rating out of 5, read by screen readers as "Rated N out of 5". #}
+{% macro stars(rating, size=16, cls="") -%}
+<span class="stars {{ cls }}" role="img" aria-label="Rated {{ rating }} out of 5">{% for i in range(5) %}{{ icon('star', cls='stars__star' ~ (' is-empty' if i >= rating else ''), size=size) }}{% endfor %}</span>
+{%- endmacro %}
+
 {% macro review(label="Awaiting clinic review", cls="") -%}
 {% if show_review %}<span class="review-flag {{ cls }}" title="Content proposed for the clinic to review before publication">{{ icon('info', size=14) }}{{ label }}</span>{% endif %}
 {%- endmacro %}

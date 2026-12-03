@@ -31,6 +31,8 @@ Edit `app/content/clinic.py`:
 - [ ] `app/content/services.py` — review every service title and description. Remove any the clinic does not offer, correct wording, then set `approved=True`.
 - [ ] `app/content/site.py` — confirm the FAQ answer "What should I bring?" (set `verified=True`), the care values and the anatomy guide text.
 - [ ] Homepage, About and Doctor copy (in `app/templates/`) reviewed by the doctor.
+- [x] Patient reviews (`REVIEWS` in `app/content/site.py`) approved by the doctor: five 5-star Google reviews, shown with first name and initial, wording unchanged apart from spelling. To add one later, copy an existing entry.
+- [ ] Optional: set `google_reviews_url` in `app/content/clinic.py` to the direct reviews link from the Google Business Profile ("Read all reviews on Google" currently opens the clinic's Google listing).
 - [ ] Privacy Policy and Terms reviewed by a qualified legal adviser for Indian law, including the Digital Personal Data Protection Act, 2023. Fill in the retention period, grievance contact and governing law (marked in amber on those pages).
 
 ## 3. Images

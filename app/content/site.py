@@ -253,3 +253,92 @@ GALLERY: tuple[GalleryItem, ...] = (
 GALLERY_PENDING: tuple[str, ...] = (
     "Photographs of the clinic: entrance, reception, consultation room and waiting area",
 )
+
+
+# --------------------------------------------------------------------------- Patient reviews
+@dataclass(frozen=True)
+class Review:
+    name: str  # first name and initial only, for the reviewer's privacy
+    highlight: str  # a sentence from the review itself, about care rather than results
+    text: tuple[str, ...]  # paragraphs as written; only obvious spelling mistakes corrected
+    treatment: str
+    source: str = "Google"
+    rating: int | None = None  # stars out of 5, as given on Google
+
+
+# Reviews from the clinic's Google listing (all 5 stars), shown with Dr. Arun's approval.
+REVIEWS: tuple[Review, ...] = (
+    Review(
+        "Abinaya P.",
+        "His support gave us a lot of confidence during a difficult time.",
+        (
+            "My mother recently had a fall, and we consulted Dr. Arun at this clinic. He advised us to take "
+            "an X-ray and clearly explained the issue based on the results. He then recommended an MRI for a "
+            "detailed analysis and patiently explained the condition, treatment options, and what could happen "
+            "if we did not proceed with treatment.",
+            "After understanding everything clearly, we decided to go ahead with kyphoplasty surgery. Dr. Arun "
+            "was extremely supportive throughout the entire process. He voluntarily took care of the insurance "
+            "coordination, kept us updated on the status, and guided us at every step. His support gave us a "
+            "lot of confidence during a difficult time.",
+            "The surgery was done very well, and even after the surgery, he took excellent care of my mother. "
+            "He frequently visited her, checked on her condition, and made sure she was recovering well.",
+            "I truly appreciate Dr. Arun for his care, patience, professionalism, and support throughout the "
+            "treatment. I would definitely recommend him for any orthopedic or bone-related issues. He is a "
+            "very good orthopedic surgeon, and we are extremely thankful for the care he provided to my "
+            "mother. 🙏",
+        ),
+        "Kyphoplasty",
+        rating=5,
+    ),
+    Review(
+        "James T.",
+        "Very friendly and genuine person.",
+        (
+            "My scaphoid bone fracture was diagnosed by Dr Arun sir. My surgery was done by him. Post surgery "
+            "I was happy with my recovery and I am back to my sports now. He took good time in explaining "
+            "things in details and also with his care. He responds immediately. Very friendly and genuine "
+            "person. I then took my mom for her ortho consultation to him. She was very happy to meet him and "
+            "follow his advice.",
+        ),
+        "Scaphoid fracture surgery",
+        rating=5,
+    ),
+    Review(
+        "Thamizh A.",
+        "He explained in detail the options of management.",
+        (
+            "My mother had knee pain for long time. I took her to Dr Arun sir for further treatment. He "
+            "explained in detail the options of management. She was little worried about surgery. So he "
+            "suggested joint injection which my mom had. After the injection her pain significantly reduced "
+            "and able to walk comfortably. She was very comfortable with him. So a friendly person. I was "
+            "really happy that my mom is doing better after a long time. I strongly recommend him for ortho "
+            "and joint related issues.",
+        ),
+        "Knee pain · Joint injection",
+        rating=5,
+    ),
+    Review(
+        "Deepa A.",
+        "His explanation was clear and honest, which gave us confidence in the treatment plan.",
+        (
+            "One of the best orthopedic surgeon we have met. Dr. Arun Selvan is kind, approachable, and takes "
+            "time to understand the patient's problem. His explanation was clear and honest, which gave us "
+            "confidence in the treatment plan. The clinic staff Uma also courteous and helpful. Thank you for "
+            "your excellent care!",
+        ),
+        "Consultation",
+        rating=5,
+    ),
+    Review(
+        "Kishore M.",
+        "He was very humble and took good care of my grandmother.",
+        (
+            "My grandmother had spine fracture. As my friend suggested I visited Dr Arun. He explained in "
+            "detail about the options of treatment. He also explained like a friend about the benefits of "
+            "vertebroplasty. We had the surgery done by him. He was very humble and took good care of my "
+            "grandmother. She was made to walk independent the next day. She was very happy with his care.",
+        ),
+        "Vertebroplasty",
+        rating=5,
+    ),
+)

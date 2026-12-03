@@ -51,7 +51,7 @@
       try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
       if (rm) return;
       h.classList.add('motion-ok');
-      if (h.getAttribute('data-has-loader') === 'on') {
+      if (h.getAttribute('data-has-loader') === 'on' && !window.location.hash) {
         try { if (!sessionStorage.getItem('soc-intro')) h.classList.add('show-loader'); } catch (e) {}
       }
       window.setTimeout(function () {

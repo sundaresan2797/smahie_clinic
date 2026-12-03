@@ -22,6 +22,7 @@ NAV_ITEMS: tuple[tuple[str, str], ...] = (
     ("Gallery", "/gallery"),
     ("FAQ", "/faq"),
     ("Contact", "/contact"),
+    ("Reviews", "/#reviews"),
 )
 
 
@@ -89,6 +90,7 @@ JS_MODULES = (
     "forms.js",
     "gallery.js",
     "map.js",
+    "reviews.js",
     "home.js",
     "anatomy.js",
     "utils.js",

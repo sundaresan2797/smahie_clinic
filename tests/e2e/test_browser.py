@@ -70,6 +70,22 @@ def test_mobile_menu_opens_and_closes(page: Page, live_server):
     expect(page.get_by_role("button", name="Open menu")).to_be_focused()
 
 
+@pytest.mark.parametrize(("path", "width"), [("/", 1200), ("/contact", 1440), ("/", 390)])
+def test_reviews_navigation_opens_homepage_section(page: Page, live_server, path, width):
+    page.set_viewport_size({"width": width, "height": 844})
+    page.goto(live_server + path, wait_until="networkidle")
+    nav = page.get_by_role("navigation", name="Main", exact=True)
+    if width < 1200:
+        page.get_by_role("button", name="Open menu").click()
+        nav = page.get_by_role("navigation", name="Mobile")
+    nav.get_by_role("link", name="Reviews").click()
+    expect(page).to_have_url(live_server + "/#reviews")
+    expect(page.locator("#mobileNav")).to_be_hidden()
+    if width >= 1200:
+        expect(page.locator("[data-story]")).to_have_class(re.compile(r"\bis-pinned\b"))
+    expect(page.locator("#reviews-title")).to_be_in_viewport(ratio=1)
+
+
 @pytest.mark.parametrize("path", ["/", "/appointment", "/doctor", "/contact", "/services/joint-pain-evaluation"])
 def test_no_horizontal_overflow_on_small_phones(page: Page, live_server, path):
     page.set_viewport_size({"width": 320, "height": 640})
@@ -290,4 +306,55 @@ def test_map_panel_without_javascript_offers_directions(browser, live_server):
     panel = page.locator("[data-map-panel]")
     expect(panel.get_by_role("button", name="Show map")).to_be_hidden()
     expect(panel.get_by_role("link", name=re.compile("Get directions"))).to_be_visible()
+    context.close()
+
+
+def test_reviews_scroll_inside_cards_and_arrows(page: Page, live_server, console_errors):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(live_server + "/", wait_until="networkidle")
+    section = page.locator("section.reviews")
+    section.scroll_into_view_if_needed()
+    expect(section.locator(".reviews__summary")).to_contain_text("5-star reviews on Google")
+    expect(section.get_by_role("img", name="Rated 5 out of 5")).to_have_count(6)
+
+    cards = section.locator("[data-review]")
+    heights = {round(box["height"]) for box in (cards.nth(i).bounding_box() for i in range(5))}
+    assert len(heights) == 1  # every card is the same size
+    assert section.get_by_role("button", name="Read more").count() == 0
+
+    # The long first review scrolls inside its card, with the mouse wheel or the keyboard.
+    text = cards.first.locator("[data-review-text]")
+    assert text.evaluate("el => el.scrollHeight > el.clientHeight")
+    expect(text).to_have_attribute("tabindex", "0")
+    expect(text).to_have_class(re.compile("has-more"))
+    text.hover()  # waits until the card has finished animating in
+    page_y = page.evaluate("() => window.scrollY")
+    page.mouse.wheel(0, 120)
+    expect(text).to_have_class(re.compile("has-above"))
+    assert text.evaluate("el => el.scrollTop") > 0
+    assert page.evaluate("() => window.scrollY") == page_y  # the page itself did not move
+    text.focus()
+    page.keyboard.press("End")
+    expect(text).not_to_have_class(re.compile("has-more"))  # reached the end of the review
+
+    track = section.locator("[data-reviews-track]")
+    prev = section.get_by_role("button", name="Previous reviews")
+    nxt = section.get_by_role("button", name="Next reviews")
+    expect(prev).to_have_attribute("aria-disabled", "true")
+    nxt.click()
+    expect(prev).to_have_attribute("aria-disabled", "false")  # the row has moved
+    nxt.click()
+    expect(nxt).to_have_attribute("aria-disabled", "true")  # end of the row
+    assert track.evaluate("el => Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth)) <= 1")
+    assert console_errors == []
+
+
+def test_reviews_without_javascript_show_in_full(browser, live_server):
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.goto(live_server + "/")
+    section = page.locator("section.reviews")
+    expect(section.get_by_text("extremely thankful for the care he provided")).to_be_visible()
+    expect(section.get_by_text("She was very happy with his care.")).to_be_visible()  # fifth review, no scrolling
+    expect(section.locator("[data-reviews-controls]")).to_be_hidden()
     context.close()
