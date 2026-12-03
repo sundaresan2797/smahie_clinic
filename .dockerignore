@@ -9,6 +9,7 @@ data
 tests
 docs
 assets
+app/static/images/gallary
 *.png
 *.db
 **/__pycache__

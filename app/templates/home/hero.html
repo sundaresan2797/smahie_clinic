@@ -41,6 +41,7 @@
         <span>
           <strong>{{ doctor.name }}</strong>
           <span>{{ doctor.title }}</span>
+          {% if doctor.years_experience %}<span class="hero__badge-meta">{{ doctor.highest_qualification }} · {{ doctor.years_experience }} years' experience</span>{% endif %}
         </span>
       </div>
       <p class="hero__pillars" data-hero="badge">{% for p in clinic.pillars %}<span>{{ p }}</span>{% endfor %}</p>

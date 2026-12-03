@@ -3,6 +3,7 @@
 import { initAnimations } from './animations.js';
 import { initForms } from './forms.js';
 import { initGallery } from './gallery.js';
+import { initMaps } from './map.js';
 import { initNavigation } from './navigation.js';
 import { initAnchors, initSmoothScroll } from './scroll.js';
 import { initUtilities } from './utils.js';
@@ -15,6 +16,7 @@ initAnchors(lenis);
 initNavigation({ lenis });
 initForms();
 initGallery({ lenis });
+initMaps();
 initUtilities();
 
 if (root.dataset.page === 'home') {

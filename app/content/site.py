@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.content.clinic import CLINIC
+from app.content.clinic import CLINIC, DOCTOR
 
 
 # --------------------------------------------------------------------------- FAQ
@@ -27,8 +27,9 @@ FAQS: tuple[FAQ, ...] = (
     FAQ(
         "Where is the clinic located?",
         (
-            f"{CLINIC.name} is in {CLINIC.locality}, {CLINIC.area}, {CLINIC.city}. "
-            f"Please call {CLINIC.phone_display} for directions.",
+            f"{CLINIC.name} is at {CLINIC.full_address}.",
+            "You can see the map and get directions on the Contact page, or call "
+            f"{CLINIC.phone_display} if you need help finding the clinic.",
         ),
     ),
     FAQ(
@@ -185,26 +186,70 @@ class GalleryItem:
     alt: str = ""
     layout: str = "standard"  # standard | tall | wide | wide-md (wide from tablet up)
     sizes: tuple[int, ...] = field(default_factory=tuple)
+    focus: str = ""  # "" (centre-top) | "left": which part of the photo stays in view when cropped
 
 
-_PENDING = " — to be supplied by the clinic."
+# Web copies made by `python scripts/build_images.py gallery` from the clinic's
+# photographs in app/static/images/gallary/.
+_PHOTO_SIZES = (480, 800, 960)
 
+# One tall tile followed by four standard tiles fills the grid on every screen size.
 GALLERY: tuple[GalleryItem, ...] = (
     GalleryItem(
-        "doctor",
-        "Dr. Arun Selvan R",
-        "Professional portrait of Dr. Arun Selvan R, Consultant Orthopaedic Surgeon.",
-        image="doctor/portrait",
-        width=1122,
-        height=1402,
-        alt="Dr. Arun Selvan R in a white coat with arms folded",
+        "operating-theatre",
+        "In the operating theatre",
+        f"{DOCTOR.name} in the operating theatre.",
+        image="gallery/operating-theatre",
+        width=960,
+        height=896,
+        alt=f"{DOCTOR.name} in a surgical gown and protective hood in the operating theatre",
         layout="tall",
-        sizes=(480, 800, 1122),
+        sizes=_PHOTO_SIZES,
+        focus="left",
     ),
-    # TODO(clinic): replace placeholders with approved, real photographs of the clinic.
-    GalleryItem("exterior", "Clinic exterior", f"Photograph of the clinic entrance{_PENDING}", layout="wide"),
-    GalleryItem("reception", "Reception", f"Photograph of the reception area{_PENDING}"),
-    GalleryItem("consultation", "Consultation room", f"Photograph of the consultation room{_PENDING}"),
-    GalleryItem("waiting", "Waiting area", f"Photograph of the waiting area{_PENDING}"),
-    GalleryItem("signage", "Clinic signage", f"Photograph of the clinic signage{_PENDING}", layout="wide-md"),
+    GalleryItem(
+        "hip-course",
+        "2nd National Hip Course, 2025",
+        f"{DOCTOR.name} at the 2nd National Hip Course, Chennai, April 2025.",
+        image="gallery/national-hip-course-2025",
+        width=960,
+        height=1280,
+        alt=f"{DOCTOR.name} at the podium of the 2nd National Hip Course in Chennai",
+        sizes=_PHOTO_SIZES,
+    ),
+    GalleryItem(
+        "portrait-blazer",
+        DOCTOR.name,
+        f"{DOCTOR.name}, {DOCTOR.title}.",
+        image="gallery/portrait-blazer",
+        width=960,
+        height=960,
+        alt=f"{DOCTOR.name} in a navy blazer with arms folded",
+        sizes=_PHOTO_SIZES,
+    ),
+    GalleryItem(
+        "portrait-informal",
+        "Informal portrait",
+        f"{DOCTOR.name}.",
+        image="gallery/portrait-informal",
+        width=960,
+        height=1280,
+        alt=f"{DOCTOR.name} seated in a white shirt",
+        sizes=_PHOTO_SIZES,
+    ),
+    GalleryItem(
+        "portrait-white-coat",
+        DOCTOR.title,
+        f"{DOCTOR.name}, {DOCTOR.qualifications}.",
+        image="gallery/portrait-white-coat",
+        width=960,
+        height=961,
+        alt=f"{DOCTOR.name} in a white coat with arms folded",
+        sizes=_PHOTO_SIZES,
+    ),
+)
+
+# TODO(clinic): add approved photographs of the clinic itself.
+GALLERY_PENDING: tuple[str, ...] = (
+    "Photographs of the clinic: entrance, reception, consultation room and waiting area",
 )

@@ -4,7 +4,7 @@
 <ul class="gallery-grid" data-anim="stagger">
   {% for item in gallery %}
   <li class="gallery-grid__cell gallery-grid__cell--{{ item.layout }}" data-anim-child>
-    <button type="button" class="gallery-item" data-gallery-item data-title="{{ item.title }}" data-caption="{{ item.caption }}"
+    <button type="button" class="gallery-item" data-gallery-item data-title="{{ item.title }}" data-caption="{{ item.caption }}"{% if item.focus %} data-focus="{{ item.focus }}"{% endif %}
             aria-label="View larger: {{ item.title }}">
       {% if item.image %}
       <picture>
@@ -22,8 +22,8 @@
       <template>
         {% if item.image %}
         <picture>
-          <source type="image/avif" srcset="{{ static_url('images/' ~ item.image ~ '-1122.avif') }}">
-          <source type="image/webp" srcset="{{ static_url('images/' ~ item.image ~ '-1122.webp') }}">
+          <source type="image/avif" srcset="{{ static_url('images/' ~ item.image ~ '-' ~ item.sizes[-1] ~ '.avif') }}">
+          <source type="image/webp" srcset="{{ static_url('images/' ~ item.image ~ '-' ~ item.sizes[-1] ~ '.webp') }}">
           <img src="{{ static_url('images/' ~ item.image ~ '-800.jpg') }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ item.alt }}">
         </picture>
         {% else %}

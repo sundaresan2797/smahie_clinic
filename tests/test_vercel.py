@@ -21,6 +21,7 @@ VERCEL_VARS = (
     "SITE_URL",
     "ENVIRONMENT",
     "SECRET_KEY",
+    "SHOW_REVIEW_MARKERS",
 )
 
 
@@ -52,6 +53,19 @@ def test_vercel_defaults(clean_env):
     assert s.environment == "production"
     assert s.site_url == "https://smahie-ortho-care.vercel.app"
     assert s.serverless is True and s.trust_forwarded_for is True
+
+
+@pytest.mark.parametrize("vercel_env", ["production", "preview", None])
+def test_review_notes_off_by_default_everywhere(clean_env, vercel_env):
+    if vercel_env:
+        clean_env.setenv("VERCEL_ENV", vercel_env)
+    assert Settings(_env_file=None, environment="test").show_review_markers is False
+
+
+def test_review_notes_can_be_switched_on(clean_env):
+    clean_env.setenv("VERCEL_ENV", "production")
+    clean_env.setenv("SHOW_REVIEW_MARKERS", "true")
+    assert Settings(_env_file=None, environment="test").show_review_markers is True
 
 
 def test_vercel_production_without_database_fails_clearly(clean_env):

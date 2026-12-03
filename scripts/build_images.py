@@ -1,17 +1,23 @@
 """Generate optimised web images from the supplied source assets.
 
 Usage (dev dependencies required):
-    python scripts/build_images.py
+    python scripts/build_images.py            # everything
+    python scripts/build_images.py portrait   # doctor portrait + social preview only
+    python scripts/build_images.py gallery    # gallery photographs only
 
 Inputs  (assets/source/):
-    doctor-portrait.png   - the doctor's professional portrait (supplied)
     emblem-original.png   - the supplied blue/green emblem artwork
+Inputs  (app/static/images/gallary/):
+    doctor_image.jpeg     - the doctor's portrait used across the site
+    photographs supplied by the clinic for the gallery, listed in
+    GALLERY_PHOTOS below. This folder is kept out of deployments.
 
 Outputs (app/static/images/):
-    doctor/portrait-{480,800,1122}.{avif,webp} + portrait-800.jpg
+    doctor/portrait-{480,800,1000}.{avif,webp} + portrait-800.jpg   (4:5)
     logo/emblem.{png,webp} (+ @2x)      navy/gold interim emblem, transparent
     icons/favicon-*.png, favicon.ico, apple-touch-icon.png, icon-{192,512}.png
     og/social-preview.jpg               1200x630 social sharing image
+    gallery/<name>-{480,800,960}.{avif,webp} + <name>-800.jpg
 
 The emblem is recoloured from the supplied blue/green file to the navy/gold
 palette seen on the clinic signage. It is an interim derivative: replace the
@@ -27,12 +33,31 @@ from pathlib import Path
 
 import numpy as np
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, features
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "source"
 OUT = ROOT / "app" / "static" / "images"
 FONTS = ROOT / "app" / "static" / "fonts"
+GALLERY_SRC = OUT / "gallary"
+
+# The site's portrait frames are 4:5; the supplied portrait is square, so it is
+# cropped to 1000x1250 with the doctor a little right of centre, as in the photo.
+PORTRAIT_SRC = GALLERY_SRC / "doctor_image.jpeg"
+PORTRAIT_CROP = (203, 2, 1203, 1252)
+PORTRAIT_WIDTHS = (480, 800, 1000)
+
+# Gallery photographs: source file -> (output name, crop box or None).
+# Crop boxes are (left, top, right, bottom) in source pixels.
+GALLERY_PHOTOS: dict[str, tuple[str, tuple[int, int, int, int] | None]] = {
+    # Cropped above y=900 so the surgical tissue in the lower-left corner is not shown.
+    "WhatsApp Image 2026-12-02 at 9.55.01 PM.jpeg": ("operating-theatre", (0, 0, 960, 896)),
+    "WhatsApp Image 2026-12-02 at 10.00.04 PM.jpeg": ("national-hip-course-2025", None),
+    "doctor_image.jpeg": ("portrait-blazer", None),
+    "WhatsApp Image 2026-12-02 at 9.55.28 PM.jpeg": ("portrait-informal", None),
+    "WhatsApp Image 2026-12-02 at 9.56.38 PM.jpeg": ("portrait-white-coat", None),
+}
+GALLERY_WIDTHS = (480, 800, 960)
 
 NAVY = (16, 47, 74)
 MIDNIGHT = (7, 27, 45)
@@ -175,11 +200,13 @@ def write_emblem_assets(emblem: Image.Image) -> None:
 
 # --------------------------------------------------------------------------- portrait
 def write_portrait() -> Image.Image:
-    src = Image.open(SRC / "doctor-portrait.png").convert("RGB")
+    src = ImageOps.exif_transpose(Image.open(PORTRAIT_SRC)).convert("RGB").crop(PORTRAIT_CROP)
     out = OUT / "doctor"
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("portrait-*"):  # drop sizes that are no longer made
+        old.unlink()
     avif = features.check("avif")
-    for width in (480, 800, 1122):
+    for width in PORTRAIT_WIDTHS:
         height = round(src.height * width / src.width)
         im = src.resize((width, height), Image.LANCZOS) if width != src.width else src
         save_webp(im, out / f"portrait-{width}.webp", quality=80)
@@ -231,9 +258,11 @@ def write_social(portrait: Image.Image, emblem: Image.Image) -> None:
     # Portrait in an arch frame
     fw, fh = 400, 540
     fx, fy = 735, 60
-    crop_w = portrait.width
-    crop_h = round(crop_w * fh / fw)
-    photo = portrait.crop((0, 0, crop_w, min(crop_h, portrait.height))).resize((fw, fh), Image.LANCZOS)
+    # Crop to the frame's shape (full height, centred) so the photo is not stretched.
+    crop_h = portrait.height
+    crop_w = min(portrait.width, round(crop_h * fw / fh))
+    left = (portrait.width - crop_w) // 2
+    photo = portrait.crop((left, 0, left + crop_w, crop_h)).resize((fw, fh), Image.LANCZOS)
     mask = Image.new("L", (fw, fh), 0)
     md = ImageDraw.Draw(mask)
     md.ellipse((0, 0, fw, fw), fill=255)
@@ -274,17 +303,48 @@ def write_social(portrait: Image.Image, emblem: Image.Image) -> None:
     img.convert("RGB").save(og / "social-preview.jpg", "JPEG", quality=86, optimize=True, progressive=True)
 
 
-def main() -> int:
-    if not SRC.exists():
-        print(f"missing {SRC}", file=sys.stderr)
-        return 1
-    emblem = build_emblem()
-    write_emblem_assets(emblem)
-    portrait = write_portrait()
-    write_social(portrait, emblem)
+# --------------------------------------------------------------------------- gallery
+def write_gallery() -> None:
+    """Web copies of the clinic's gallery photographs. Re-encoding drops any
+    embedded metadata (camera details, location)."""
+    out = OUT / "gallery"
+    out.mkdir(parents=True, exist_ok=True)
+    avif = features.check("avif")
+    for filename, (name, crop) in GALLERY_PHOTOS.items():
+        src = ImageOps.exif_transpose(Image.open(GALLERY_SRC / filename)).convert("RGB")
+        if crop:
+            src = src.crop(crop)
+        for width in GALLERY_WIDTHS:
+            height = round(src.height * width / src.width)
+            im = src.resize((width, height), Image.LANCZOS) if width != src.width else src
+            save_webp(im, out / f"{name}-{width}.webp", quality=80)
+            if avif:
+                im.save(out / f"{name}-{width}.avif", "AVIF", quality=58)
+            if width == 800:
+                im.save(out / f"{name}-800.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+        print(f"gallery/{name}: {GALLERY_WIDTHS[-1]}x{round(src.height * GALLERY_WIDTHS[-1] / src.width)}")
+
+
+def main(argv: list[str]) -> int:
+    target = argv[1] if len(argv) > 1 else "all"
+    if target not in ("all", "portrait", "gallery"):
+        print(f"unknown target {target!r} (use: portrait, gallery)", file=sys.stderr)
+        return 2
+    for needed in (SRC, GALLERY_SRC):
+        if not needed.exists():
+            print(f"missing {needed}", file=sys.stderr)
+            return 1
+    if target in ("all", "portrait"):
+        emblem = build_emblem()
+        if target == "all":
+            write_emblem_assets(emblem)
+        portrait = write_portrait()
+        write_social(portrait, emblem)
+    if target in ("all", "gallery"):
+        write_gallery()
     print("images written to", OUT)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))

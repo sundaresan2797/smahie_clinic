@@ -2,7 +2,7 @@
 {% import "components/macros.html" as ui with context %}
 {% block preload %}
   <link rel="preload" as="image" type="image/avif" fetchpriority="high"
-        imagesrcset="{{ static_url('images/doctor/portrait-480.avif') }} 480w, {{ static_url('images/doctor/portrait-800.avif') }} 800w, {{ static_url('images/doctor/portrait-1122.avif') }} 1122w"
+        imagesrcset="{{ static_url('images/doctor/portrait-480.avif') }} 480w, {{ static_url('images/doctor/portrait-800.avif') }} 800w, {{ static_url('images/doctor/portrait-1000.avif') }} 1000w"
         imagesizes="(min-width: 992px) 460px, 88vw">
 {% endblock %}
 {% block content %}
@@ -19,6 +19,7 @@
       <h1 class="page-hero__title" id="page-title" data-anim="lines">{{ doctor.name }}</h1>
       <p class="profile-hero__quals" data-anim="up">{{ doctor.qualifications }}</p>
       <p class="profile-hero__role" data-anim="up">{{ doctor.title }}</p>
+      {% if doctor.headline %}<p class="profile-hero__headline" data-anim="up">{{ doctor.headline }}</p>{% endif %}
       <span class="gold-rule" data-anim="rule" aria-hidden="true"></span>
       <div class="btn-row" data-anim="up">
         <a class="btn-soc btn-soc--primary" href="/appointment" data-magnetic>Book an Appointment <span class="btn-soc__icon">{{ ui.icon('arrow-right', size=16) }}</span></a>
@@ -41,26 +42,21 @@
       <h2 class="section-title" id="profile-title" data-anim="lines">About <em>the Doctor</em></h2>
       <span class="gold-rule" data-anim="rule" aria-hidden="true"></span>
       <div class="prose" data-anim="up">
-        <p>{{ doctor.name }} is a {{ doctor.title }} who holds {{ doctor.qualifications }} qualifications. He sees patients at {{ clinic.name }} in {{ clinic.locality }}, {{ clinic.area }}, {{ clinic.city }}.</p>
-        <p>Consultations focus on understanding your concerns about bones, joints, the spine and movement, examining the area that troubles you, and explaining the findings and options in clear, everyday language.</p>
-        {% if doctor.experience_summary %}<p>{{ doctor.experience_summary }}</p>{% endif %}
+        {% for paragraph in doctor.bio %}<p>{{ paragraph }}</p>{% endfor %}
       </div>
-      {% if doctor.areas_of_interest %}
-      <h3 class="subhead">Areas of interest</h3>
-      <ul class="chip-list">{% for a in doctor.areas_of_interest %}<li>{{ a }}</li>{% endfor %}</ul>
-      {% endif %}
     </div>
     <aside class="split__aside">
       <dl class="fact-list fact-list--stack" data-anim="stagger">
         <div class="fact-list__item" data-anim-child><dt>Qualifications</dt><dd>{{ doctor.qualifications }}</dd></div>
         <div class="fact-list__item" data-anim-child><dt>Speciality</dt><dd>{{ doctor.title }}</dd></div>
+        {% if doctor.years_experience %}<div class="fact-list__item" data-anim-child><dt>Experience</dt><dd>{{ doctor.years_experience }} years</dd></div>{% endif %}
         <div class="fact-list__item" data-anim-child><dt>Clinic</dt><dd>{{ clinic.name }}, {{ clinic.area }}</dd></div>
         <div class="fact-list__item" data-anim-child><dt>Consultation hours</dt><dd>{% for s in clinic.sessions %}<span>{{ s.label }}: {{ s.display }}</span>{% endfor %}</dd></div>
-        {% if doctor.registration_number %}<div class="fact-list__item" data-anim-child><dt>Registration</dt><dd>{{ doctor.registration_number }}</dd></div>{% endif %}
+        {% if doctor.registration_number %}<div class="fact-list__item" data-anim-child><dt>Registration</dt><dd>{{ doctor.registration }}{% if doctor.registration_council %}<span class="fact-list__sub">{{ doctor.registration_council }}</span>{% endif %}</dd></div>{% endif %}
         {% if doctor.languages %}<div class="fact-list__item" data-anim-child><dt>Languages</dt><dd>{{ doctor.languages | join(', ') }}</dd></div>{% endif %}
-        {% if clinic.hospital_affiliations %}<div class="fact-list__item" data-anim-child><dt>Hospital affiliations</dt><dd>{{ clinic.hospital_affiliations | join(', ') }}</dd></div>{% endif %}
+        {% if doctor.hospitals %}<div class="fact-list__item" data-anim-child><dt>Also consults at</dt><dd>{% for h in doctor.hospitals %}<span>{{ h }}</span>{% endfor %}</dd></div>{% endif %}
       </dl>
-      {{ ui.review_note(doctor.pending_items + (["Current hospital affiliations"] if not clinic.hospital_affiliations else []), "Profile details awaiting confirmation") }}
+      {{ ui.review_note(doctor.pending_items, "Profile details awaiting confirmation") }}
     </aside>
   </div>
 </section>

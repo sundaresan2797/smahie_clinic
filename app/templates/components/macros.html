@@ -20,9 +20,9 @@
 
 {% macro portrait(cls="", sizes="(min-width: 992px) 520px, 90vw", loading="lazy", priority=false, alt=None) -%}
 <picture>
-  <source type="image/avif" srcset="{{ static_url('images/doctor/portrait-480.avif') }} 480w, {{ static_url('images/doctor/portrait-800.avif') }} 800w, {{ static_url('images/doctor/portrait-1122.avif') }} 1122w" sizes="{{ sizes }}">
-  <source type="image/webp" srcset="{{ static_url('images/doctor/portrait-480.webp') }} 480w, {{ static_url('images/doctor/portrait-800.webp') }} 800w, {{ static_url('images/doctor/portrait-1122.webp') }} 1122w" sizes="{{ sizes }}">
-  <img class="{{ cls }}" src="{{ static_url('images/doctor/portrait-800.jpg') }}" width="1122" height="1402" alt="{{ alt if alt is not none else doctor.photo_alt }}" loading="{{ loading }}" decoding="async"{% if priority %} fetchpriority="high"{% endif %}>
+  <source type="image/avif" srcset="{{ static_url('images/doctor/portrait-480.avif') }} 480w, {{ static_url('images/doctor/portrait-800.avif') }} 800w, {{ static_url('images/doctor/portrait-1000.avif') }} 1000w" sizes="{{ sizes }}">
+  <source type="image/webp" srcset="{{ static_url('images/doctor/portrait-480.webp') }} 480w, {{ static_url('images/doctor/portrait-800.webp') }} 800w, {{ static_url('images/doctor/portrait-1000.webp') }} 1000w" sizes="{{ sizes }}">
+  <img class="{{ cls }}" src="{{ static_url('images/doctor/portrait-800.jpg') }}" width="1000" height="1250" alt="{{ alt if alt is not none else doctor.photo_alt }}" loading="{{ loading }}" decoding="async"{% if priority %} fetchpriority="high"{% endif %}>
 </picture>
 {%- endmacro %}
 

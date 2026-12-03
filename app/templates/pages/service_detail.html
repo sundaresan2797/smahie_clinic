@@ -3,7 +3,7 @@
 {% block content %}
 {% call ui.page_hero("Orthopaedic services", service.title, service.summary, meta.breadcrumbs, "page-hero--service") %}
   <div class="page-hero__badge" aria-hidden="true">{{ ui.icon('s-' ~ service.icon, size=72) }}</div>
-  {% if not service.approved %}<div class="page-hero__flag">{{ ui.review("Draft — awaiting clinic approval") }}</div>{% endif %}
+  {% if show_review and not service.approved %}<div class="page-hero__flag">{{ ui.review("Draft — awaiting clinic approval") }}</div>{% endif %}
 {% endcall %}
 
 <section class="section section--white section--tight-top">

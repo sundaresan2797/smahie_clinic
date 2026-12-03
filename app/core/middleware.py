@@ -31,7 +31,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "connect-src 'self'",
             "media-src 'self'",
             "object-src 'none'",
-            "frame-src 'none'",
+            # Google Maps, loaded only after the visitor selects "Show map".
+            "frame-src https://www.google.com",
             "frame-ancestors 'none'",
             "base-uri 'self'",
             "form-action 'self'",

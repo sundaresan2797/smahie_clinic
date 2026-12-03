@@ -8,10 +8,10 @@
       {% if show_review %}
       <p class="review-banner">{{ ui.icon('info', size=16) }} Draft template — this policy must be reviewed by the clinic and a qualified legal adviser for compliance with applicable Indian law, including the Digital Personal Data Protection Act, 2023, before launch.</p>
       {% endif %}
-      <p class="legal__updated">Last updated: to be confirmed at launch</p>
+      <p class="legal__updated">Last updated: 3 December 2026</p>
 
       <h2>1. Who we are</h2>
-      <p>This website is operated by {{ clinic.name }}, {{ clinic.locality }}, {{ clinic.area }}, {{ clinic.city }}, {{ clinic.state }}, India. You can contact us on {{ clinic.phone_display }}.</p>
+      <p>This website is operated by {{ clinic.name }}, {{ clinic.full_address }}, India. You can contact us on {{ clinic.phone_display }}.</p>
 
       <h2>2. Information we collect</h2>
       <p>We collect only the information you choose to give us through this website:</p>
@@ -21,6 +21,7 @@
       </ul>
       <p>Please do not send detailed medical history, reports or images through the website. These can be discussed and shared during your consultation.</p>
       <p>We do not use advertising or tracking cookies. Visitors to the public website are not given cookies. Clinic staff who sign in to the protected admin area receive a security cookie that is needed to keep them signed in.</p>
+      <p>Our pages do not load Google Maps by themselves. If you select “Show map”, the map is loaded from Google, which may set its own cookies; Google's privacy policy applies to it.</p>
       <p>To protect the website from abuse, we keep a short-lived, one-way-encrypted (hashed) form of the network address used to submit a form. Raw IP addresses are not stored with your request.</p>
 
       <h2>3. How we use your information</h2>
@@ -39,10 +40,10 @@
       <p>After you send an appointment request, WhatsApp opens with its details filled in so you can also send them to the clinic. The message is sent only if you press Send, from your own WhatsApp account, and WhatsApp's terms and privacy policy apply to it. The website does not send anything to WhatsApp itself.</p>
 
       <h2>6. How long we keep it</h2>
-      <p>Appointment requests and messages are kept only as long as needed to manage them and for record-keeping, and are then deleted. <span class="legal__todo">[Retention period to be confirmed by the clinic.]</span></p>
+      <p>Appointment requests and messages are kept only as long as needed to manage them and for record-keeping, and are then deleted.{% if show_review %} <span class="legal__todo">[Retention period to be confirmed by the clinic.]</span>{% endif %}</p>
 
       <h2>7. Your rights</h2>
-      <p>You may ask to see, correct or delete the information you have submitted, or raise a concern about how it has been handled, by calling {{ clinic.phone_display }}. <span class="legal__todo">[Grievance contact details to be confirmed.]</span></p>
+      <p>You may ask to see, correct or delete the information you have submitted, or raise a concern about how it has been handled, by calling {{ clinic.phone_display }}.{% if show_review %} <span class="legal__todo">[Grievance contact details to be confirmed.]</span>{% endif %}</p>
 
       <h2>8. Security</h2>
       <p>The website uses encrypted connections (HTTPS), restricted staff access, hashed passwords, and other safeguards. No online service can be guaranteed to be completely secure.</p>

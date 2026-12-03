@@ -129,7 +129,7 @@ def test_appointment_form_submits_successfully(page: Page, live_server):
     for expected in (
         "Name: Lakshmi Narayanan",
         "Mobile: 98400 12345",
-        "Session: Evening (5:00 PM",
+        "Session: Evening (05:00 PM",
         "Preferred time: 5:30 PM",
     ):
         assert expected in text
@@ -174,12 +174,12 @@ def test_gallery_lightbox_keyboard(page: Page, live_server):
     dialog = page.locator("#lightbox")
     expect(dialog).to_be_visible()
     counter = dialog.locator("[data-lightbox-counter]")
-    expect(counter).to_have_text("1 / 6")
+    expect(counter).to_have_text("1 / 5")
     page.keyboard.press("ArrowRight")
-    expect(counter).to_have_text("2 / 6")
+    expect(counter).to_have_text("2 / 5")
     page.keyboard.press("ArrowLeft")
     page.keyboard.press("ArrowLeft")
-    expect(counter).to_have_text("6 / 6")
+    expect(counter).to_have_text("5 / 5")
     page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
     expect(first).to_be_focused()
@@ -255,4 +255,39 @@ def test_works_without_javascript(browser, live_server):
     expect(page.locator("#anat-panel-ankle")).to_be_visible()
     page.goto(live_server + "/faq")
     expect(page.get_by_text("Your appointment is confirmed only when")).to_be_visible()
+    context.close()
+
+
+def test_show_map_loads_google_map_on_request(page: Page, live_server, console_errors):
+    requested: list[str] = []
+
+    def stub(route):
+        requested.append(route.request.url)
+        route.fulfill(status=200, content_type="text/html", body="<title>Map stub</title>")
+
+    page.route("https://www.google.com/**", stub)
+    page.goto(live_server + "/contact", wait_until="networkidle")
+    panel = page.locator("[data-map-panel]")
+    expect(panel.locator(".location-panel__note")).to_be_visible()
+    assert requested == []  # nothing is fetched from Google until asked
+
+    panel.get_by_role("button", name="Show map").click()
+    frame = panel.locator("iframe.location-panel__iframe")
+    expect(frame).to_be_visible()
+    expect(frame).to_have_attribute("title", re.compile(r"^Map showing SMAHIE ORTHO CARE, 4th Cross St"))
+    expect(frame).to_be_focused()
+    expect(panel.locator(".location-panel__card")).to_be_hidden()
+    page.wait_for_timeout(300)
+    assert len(requested) == 1
+    assert requested[0].startswith("https://www.google.com/maps?q=SMAHIE+ORTHO+CARE")
+    assert console_errors == []  # the CSP allows the frame
+
+
+def test_map_panel_without_javascript_offers_directions(browser, live_server):
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.goto(live_server + "/contact")
+    panel = page.locator("[data-map-panel]")
+    expect(panel.get_by_role("button", name="Show map")).to_be_hidden()
+    expect(panel.get_by_role("link", name=re.compile("Get directions"))).to_be_visible()
     context.close()

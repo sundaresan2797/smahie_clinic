@@ -15,9 +15,13 @@
     <li class="contact-card" data-anim-child>
       <span class="contact-card__icon">{{ ui.icon('pin', size=22) }}</span>
       <h3 class="contact-card__label">Location</h3>
-      <p class="contact-card__value">{% if clinic.street_address %}{{ clinic.street_address }},<br>{% endif %}{{ clinic.locality }}, {{ clinic.area }},<br>{{ clinic.city }}, {{ clinic.state }}{% if clinic.postal_code %} {{ clinic.postal_code }}{% endif %}</p>
-      {% if clinic.maps_url %}
-      <a class="text-link" href="{{ clinic.maps_url }}" target="_blank" rel="noopener">Get directions {{ ui.icon('external', size=16) }}<span class="visually-hidden"> (opens Google Maps in a new tab)</span></a>
+      {% if clinic.street_address %}
+      <address class="contact-card__value">{{ clinic.street_address }},<br>{{ clinic.area }}, {{ clinic.city }},<br>{{ clinic.state }}{% if clinic.postal_code %} {{ clinic.postal_code }}{% endif %}</address>
+      {% else %}
+      <p class="contact-card__value">{{ clinic.locality }}, {{ clinic.area }},<br>{{ clinic.city }}, {{ clinic.state }}</p>
+      {% endif %}
+      {% if clinic.directions_url %}
+      <a class="text-link" href="{{ clinic.directions_url }}" target="_blank" rel="noopener">Get directions {{ ui.icon('external', size=16) }}<span class="visually-hidden"> (opens Google Maps in a new tab)</span></a>
       {% else %}
       <p class="contact-card__note">Please call the clinic for directions.</p>
       {{ ui.review("Full address & map link to be confirmed") }}
@@ -34,7 +38,9 @@
     </li>
   </ul>
 
-  <div class="location-panel" data-anim="up">
+  {# With an address, the illustration is a stand-in until the visitor chooses
+     "Show map": Google Maps is never loaded without that choice (see privacy policy). #}
+  <div class="location-panel" data-anim="up"{% if clinic.map_embed_url %} data-map-panel{% endif %}>
     <svg class="location-panel__map" viewBox="0 0 520 420" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
       <g class="map-roads">
         <path d="M-20 90 C 120 70, 200 140, 340 110 S 520 60, 560 80"/>
@@ -48,10 +54,26 @@
     <div class="location-panel__pin" aria-hidden="true"><span></span>{{ ui.icon('pin', size=26) }}</div>
     <div class="location-panel__card">
       <p class="location-panel__eyebrow">{{ clinic.name }}</p>
+      {% if clinic.map_embed_url %}
+      <p class="location-panel__place">{{ clinic.street_address }}</p>
+      <p class="location-panel__city">{{ clinic.area }}, {{ clinic.city }}{% if clinic.postal_code %} {{ clinic.postal_code }}{% endif %}</p>
+      <div class="location-panel__actions">
+        <button type="button" class="btn-soc btn-soc--gold btn-soc--sm js-only" data-map-load
+                data-map-src="{{ clinic.map_embed_url }}" data-map-title="Map showing {{ clinic.name }}, {{ clinic.full_address }}">
+          {{ ui.icon('pin', size=16) }} Show map
+        </button>
+        <a class="btn-soc btn-soc--light btn-soc--sm" href="{{ clinic.directions_url }}" target="_blank" rel="noopener">Get directions {{ ui.icon('external', size=16) }}<span class="visually-hidden"> (opens Google Maps in a new tab)</span></a>
+      </div>
+      {% else %}
       <p class="location-panel__place">{{ clinic.locality }}, {{ clinic.area }}</p>
       <p class="location-panel__city">{{ clinic.city }}, {{ clinic.state }}</p>
       <a class="btn-soc btn-soc--gold btn-soc--sm" href="/appointment">Request Appointment</a>
+      {% endif %}
     </div>
+    {% if clinic.map_embed_url %}
+    <p class="location-panel__note js-only">The map is provided by Google and loads only when you select “Show map”.</p>
+    {% else %}
     <p class="location-panel__note">Illustration only — not a map of the exact location.</p>
+    {% endif %}
   </div>
 </div>

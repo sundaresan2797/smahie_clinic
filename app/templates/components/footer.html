@@ -45,7 +45,7 @@
         <h2 class="footer-heading">Contact</h2>
         <ul class="footer-contact">
           <li>{{ ui.icon('phone', size=18) }}<a href="{{ clinic.tel_href }}">{{ clinic.phone_display }}</a></li>
-          <li>{{ ui.icon('pin', size=18) }}<span>{{ clinic.locality }}, {{ clinic.area }},<br>{{ clinic.city }}, {{ clinic.state }}</span></li>
+          <li>{{ ui.icon('pin', size=18) }}<span>{% if clinic.street_address %}{{ clinic.street_address }},<br>{{ clinic.area }}, {{ clinic.city }}{% if clinic.postal_code %} {{ clinic.postal_code }}{% endif %}{% else %}{{ clinic.locality }}, {{ clinic.area }},<br>{{ clinic.city }}, {{ clinic.state }}{% endif %}</span></li>
           {% if clinic.email %}<li>{{ ui.icon('mail', size=18) }}<a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a></li>{% endif %}
         </ul>
         <h2 class="footer-heading footer-heading--sub">Consultation hours</h2>

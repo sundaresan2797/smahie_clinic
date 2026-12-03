@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 
 from app.content.clinic import CLINIC, DOCTOR
 from app.content.services import SERVICES, get_service
-from app.content.site import ANATOMY, FAQS, GALLERY, VALUES, VISIT_STEPS
+from app.content.site import ANATOMY, FAQS, GALLERY, GALLERY_PENDING, VALUES, VISIT_STEPS
 from app.core.security import issue_form_token
 from app.core.templating import templates
 from app.core.timeutil import today_ist
@@ -71,7 +71,7 @@ def home(request: Request) -> HTMLResponse:
         values_list=VALUES,
         anatomy=ANATOMY,
         faqs=FAQS[:5],
-        gallery=GALLERY[:4],
+        gallery=GALLERY[:5],
         services=SERVICES,
     )
 
@@ -101,6 +101,7 @@ def doctor(request: Request) -> HTMLResponse:
         title=f"{DOCTOR.name} — {DOCTOR.title}",
         description=(
             f"Meet {DOCTOR.name}, {DOCTOR.qualifications}, {DOCTOR.title} at {CLINIC.name}, {CLINIC.area}, Chennai."
+            + (f" {DOCTOR.headline}." if DOCTOR.headline else "")
         ),
         path="/doctor",
         breadcrumbs=[("Meet the Doctor", "/doctor")],
@@ -147,12 +148,15 @@ def service_detail(request: Request, slug: str) -> HTMLResponse:
 def gallery(request: Request) -> HTMLResponse:
     meta = seo.page_meta(
         request.app.state.settings,
-        title="Clinic Gallery",
-        description=f"Photographs of {CLINIC.name} in {CLINIC.locality}, {CLINIC.area}, Chennai.",
+        title="Gallery",
+        description=(
+            f"Photographs of {DOCTOR.name}, {DOCTOR.title} at {CLINIC.name}, {CLINIC.area}, Chennai — "
+            "in the operating theatre and at the 2nd National Hip Course."
+        ),
         path="/gallery",
         breadcrumbs=[("Gallery", "/gallery")],
     )
-    return render(request, "pages/gallery.html", meta, page="gallery", gallery=GALLERY)
+    return render(request, "pages/gallery.html", meta, page="gallery", gallery=GALLERY, gallery_pending=GALLERY_PENDING)
 
 
 @router.get("/faq", response_class=HTMLResponse)

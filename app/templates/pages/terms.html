@@ -8,7 +8,7 @@
       {% if show_review %}
       <p class="review-banner">{{ ui.icon('info', size=16) }} Draft template — to be reviewed by the clinic and a qualified legal adviser before launch.</p>
       {% endif %}
-      <p class="legal__updated">Last updated: to be confirmed at launch</p>
+      <p class="legal__updated">Last updated: 3 December 2026</p>
 
       <h2>1. About this website</h2>
       <p>This website provides general information about {{ clinic.name }} and lets you request an appointment or send a message. By using it, you agree to these terms.</p>
@@ -32,7 +32,7 @@
       <p>Links to other websites are provided for convenience. We are not responsible for their content.</p>
 
       <h2>8. Changes</h2>
-      <p>We may update these terms from time to time. Continued use of the website means you accept the latest version. <span class="legal__todo">[Governing law and jurisdiction to be confirmed.]</span></p>
+      <p>We may update these terms from time to time. Continued use of the website means you accept the latest version.{% if show_review %} <span class="legal__todo">[Governing law and jurisdiction to be confirmed.]</span>{% endif %}</p>
     </article>
   </div>
 </section>

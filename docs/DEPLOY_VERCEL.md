@@ -48,7 +48,7 @@ Project → **Settings → Environment Variables** (Production and Preview):
 | --- | --- |
 | `SECRET_KEY` | output of `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `SITE_INDEXING` | `false` until [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) is complete |
-| `SHOW_REVIEW_MARKERS` | `true` until the clinic approves the content |
+| `SHOW_REVIEW_MARKERS` | optional: off by default; set `true` (e.g. for Preview only) to show "Draft" / "awaiting confirmation" notes during a content review |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `CLINIC_NOTIFICATION_EMAIL` | optional, for email alerts |
 
 Not needed on Vercel: `ENVIRONMENT` (automatic) and `SITE_URL` (automatic from the

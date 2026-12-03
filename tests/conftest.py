@@ -54,6 +54,15 @@ def client(app) -> Iterator[TestClient]:
 
 
 @pytest.fixture
+def review_client(tmp_path) -> Iterator[TestClient]:
+    """Client with SHOW_REVIEW_MARKERS on, as used for an internal content review."""
+    application = create_app(make_settings(tmp_path / "review", show_review_markers=True))
+    with TestClient(application) as c:
+        yield c
+    application.state.engine.dispose()
+
+
+@pytest.fixture
 def db(app):
     session = app.state.session_factory()
     yield session

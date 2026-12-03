@@ -1,8 +1,9 @@
 # Launch checklist — SMAHIE ORTHO CARE
 
-The site runs in **preview mode** until every item below is done: search engines
-are told not to index it (`SITE_INDEXING=false`) and draft content shows amber
-"awaiting clinic review" markers (`SHOW_REVIEW_MARKERS=true`).
+Search engines are told not to index the site (`SITE_INDEXING=false`) until every
+item below is done. For an internal content review, `SHOW_REVIEW_MARKERS=true`
+shows amber "Draft" / "awaiting confirmation" notes on unconfirmed content; they
+are off by default.
 
 All clinic facts live in `app/content/`. Anything still unconfirmed is `None` or
 marked `TODO(clinic)` there — nothing has been invented.
@@ -34,7 +35,7 @@ Edit `app/content/clinic.py`:
 
 ## 3. Images
 
-- [ ] Confirm written permission to publish the doctor's portrait (`assets/source/doctor-portrait.png`).
+- [ ] Confirm written permission to publish the doctor's portrait (`app/static/images/gallary/doctor_image.jpeg`).
 - [ ] Supply the **official logo** (ideally SVG). The current navy/gold emblem in `app/static/images/logo/` is an interim recolour of the supplied blue/green artwork, made to match the clinic signage.
 - [ ] Supply real, approved photos of the exterior, reception, consultation room, waiting area and signage. Add them in `app/content/site.py` (`GALLERY`) after generating sizes (see README). Never use stock or AI-generated interiors to represent the clinic.
 - [ ] Re-run `python scripts/build_images.py` after replacing source images.
@@ -54,7 +55,7 @@ Edit `app/content/clinic.py`:
 When sections 1–4 are complete:
 
 ```env
-SHOW_REVIEW_MARKERS=false
+SHOW_REVIEW_MARKERS=false   # already the default
 SITE_INDEXING=true
 ```
 

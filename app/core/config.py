@@ -64,10 +64,11 @@ class Settings(BaseSettings):
     trust_forwarded_for: bool = Field(default_factory=_on_vercel)
     serverless: bool = Field(default_factory=_on_vercel)
 
-    # Publishing controls. Keep indexing off and review markers on until the
-    # clinic has approved the content (see docs/LAUNCH_CHECKLIST.md).
+    # Publishing controls (see docs/LAUNCH_CHECKLIST.md). Indexing stays off
+    # until it is switched on. Review markers ("Draft", "awaiting confirmation")
+    # are off unless SHOW_REVIEW_MARKERS=true is set for an internal review.
     site_indexing: bool = False
-    show_review_markers: bool = True
+    show_review_markers: bool = False
 
     # Optional SMTP notifications to the clinic inbox.
     smtp_host: str | None = None

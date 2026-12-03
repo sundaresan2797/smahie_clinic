@@ -100,8 +100,11 @@ def test_home_structured_data_uses_only_verified_facts(client):
     clinic = next(b for b in blocks if b["@type"] == "MedicalClinic")
     assert clinic["name"] == "SMAHIE ORTHO CARE"
     assert clinic["telephone"] == "+919445489809"
+    assert clinic["address"]["streetAddress"] == "4th Cross St, Phase-1, Thirumalai Nagar Annexe"
+    assert clinic["address"]["addressLocality"] == "Perungudi, Chennai"
+    assert clinic["address"]["postalCode"] == "600096"
+    assert clinic["hasMap"].startswith("https://www.google.com/maps/search/?api=1&query=SMAHIE+ORTHO+CARE")
     # Unconfirmed details must not be invented.
-    assert "streetAddress" not in clinic["address"]
     assert "openingHoursSpecification" not in clinic
     assert "aggregateRating" not in clinic and "review" not in clinic
     physician = next(b for b in blocks if b["@type"] == "IndividualPhysician")
@@ -144,19 +147,36 @@ def test_static_assets_are_cache_busted(client):
     assert importmap["imports"]["/static/js/home.js"].startswith("/static/js/home.js?v=")
 
 
-def test_review_markers_visible_in_preview(client):
-    html = client.get("/services").text
-    assert "awaiting clinic approval" in html
+def test_review_markers_hidden_by_default(client):
+    for path in ("/services", "/services/joint-pain-evaluation", "/privacy"):
+        html = client.get(path).text
+        assert "Draft" not in html and "awaiting clinic approval" not in html
+        assert '<div class="page-hero__flag">' not in html
 
 
-def test_review_markers_can_be_hidden(tmp_path):
+def test_review_markers_shown_when_switched_on(review_client):
+    assert "awaiting clinic approval" in review_client.get("/services").text
+    assert "Draft — awaiting clinic approval" in review_client.get("/services/joint-pain-evaluation").text
+
+
+def test_live_site_shows_no_review_notes_or_placeholders(tmp_path):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
 
     app = create_app(make_settings(tmp_path, show_review_markers=False))
     with TestClient(app) as c:
-        assert "review-flag" not in c.get("/services").text
+        for path in [*PUBLIC_PAGES, "/appointment/received"]:
+            html = c.get(path).text
+            for marker in ("review-flag", "review-note", "review-banner", "legal__todo", "pillar-cards__note"):
+                assert marker not in html, (path, marker)
+            for text in ("to be confirmed", "awaiting", "to be supplied", "Draft template", "Illustration only"):
+                assert text.lower() not in html.lower(), (path, text)
+
+
+def test_legal_pages_show_last_updated_date(client):
+    for path in ("/privacy", "/terms"):
+        assert "Last updated: 3 December 2026" in client.get(path).text
 
 
 def test_health(client):

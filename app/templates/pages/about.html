@@ -13,7 +13,10 @@
       <div class="prose" data-anim="up">
         <p>Pain or stiffness in a joint, the back or after an injury can quietly change the way you live — how far you walk, how well you sleep, and how easily you manage everyday tasks.</p>
         <p>{{ clinic.name }} is a place to talk about those concerns with an orthopaedic specialist, have them examined, and leave with a clearer understanding of what may be happening and what you can do next.</p>
-        <p>Consultations are with {{ doctor.name }} ({{ doctor.qualifications }}), {{ doctor.title }}.</p>
+        <p>Consultations are with {{ doctor.name }} ({{ doctor.qualifications }}), {{ doctor.title }}{% if doctor.languages %}, in {{ doctor.languages | and_join(word='or') }}{% endif %}.</p>
+        {% if doctor.registration or doctor.hospitals %}
+        <p>{{ doctor.name }}{% if doctor.registration %} is registered with the {{ doctor.registration_council or 'medical council' }} ({{ doctor.registration }}){% endif %}{% if doctor.registration and doctor.hospitals %} and{% endif %}{% if doctor.hospitals %} also consults at {{ doctor.hospitals | and_join }}{% endif %}.</p>
+        {% endif %}
       </div>
     </div>
     <ul class="pillar-cards" data-anim="stagger">
@@ -30,7 +33,7 @@
         <p>{{ pillar_text[p] }}</p>
       </li>
       {% endfor %}
-      <li class="pillar-cards__note">{{ ui.review("Focus areas awaiting clinic review") }}</li>
+      {% if show_review %}<li class="pillar-cards__note">{{ ui.review("Focus areas awaiting clinic review") }}</li>{% endif %}
     </ul>
   </div>
 </section>

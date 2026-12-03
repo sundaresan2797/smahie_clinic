@@ -49,6 +49,17 @@ def phone_display(e164: str | None) -> str:
     return e164
 
 
+def and_join(items: Any, word: str = "and") -> str:
+    """ "Tamil, English and Malayalam". Items that contain commas are separated
+    with semicolons instead: "Hospital, OMR; Clinic, Velachery; and ..."."""
+    items = [str(i) for i in items]
+    if len(items) < 2:
+        return "".join(items)
+    if any("," in i for i in items):
+        return "; ".join(items[:-1]) + f"; {word} " + items[-1]
+    return ", ".join(items[:-1]) + f" {word} " + items[-1]
+
+
 def _nav_active(current: str, href: str) -> bool:
     return current == href or current.startswith(href + "/")
 
@@ -77,6 +88,7 @@ JS_MODULES = (
     "navigation.js",
     "forms.js",
     "gallery.js",
+    "map.js",
     "home.js",
     "anatomy.js",
     "utils.js",
@@ -96,5 +108,6 @@ templates.env.filters["ist_datetime"] = format_datetime
 templates.env.filters["nice_date"] = format_date
 templates.env.filters["nice_time"] = format_time
 templates.env.filters["phone"] = phone_display
+templates.env.filters["and_join"] = and_join
 templates.env.trim_blocks = True
 templates.env.lstrip_blocks = True

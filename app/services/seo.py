@@ -43,7 +43,9 @@ def page_meta(
 def _address() -> dict[str, Any]:
     address: dict[str, Any] = {
         "@type": "PostalAddress",
-        "addressLocality": f"{CLINIC.locality}, {CLINIC.area}, {CLINIC.city}",
+        "addressLocality": f"{CLINIC.area}, {CLINIC.city}"
+        if CLINIC.street_address
+        else f"{CLINIC.locality}, {CLINIC.area}, {CLINIC.city}",
         "addressRegion": CLINIC.state,
         "addressCountry": CLINIC.country_code,
     }
@@ -70,15 +72,15 @@ def clinic_jsonld(settings: Settings) -> dict[str, Any]:
         "address": _address(),
         "employee": {"@id": f"{base}/doctor#physician"},
     }
-    if CLINIC.maps_url:
-        data["hasMap"] = CLINIC.maps_url
+    if CLINIC.map_link:
+        data["hasMap"] = CLINIC.map_link
     # openingHoursSpecification is added only once consultation days are confirmed.
     return data
 
 
 def physician_jsonld(settings: Settings) -> dict[str, Any]:
     base = settings.site_url
-    return {
+    data: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "IndividualPhysician",
         "@id": f"{base}/doctor#physician",
@@ -91,6 +93,17 @@ def physician_jsonld(settings: Settings) -> dict[str, Any]:
         "address": _address(),
         "practicesAt": {"@id": f"{base}/#clinic"},
     }
+    if DOCTOR.registration_number:
+        data["identifier"] = {
+            "@type": "PropertyValue",
+            "propertyID": f"{DOCTOR.registration_council or 'Medical council'} registration number",
+            "value": DOCTOR.registration_number,
+        }
+    if DOCTOR.languages:
+        data["knowsLanguage"] = list(DOCTOR.languages)
+    if DOCTOR.hospitals:
+        data["hospitalAffiliation"] = [{"@type": "Hospital", "name": h} for h in DOCTOR.hospitals]
+    return data
 
 
 def breadcrumb_jsonld(settings: Settings, crumbs: list[tuple[str, str]]) -> dict[str, Any]:

@@ -50,7 +50,7 @@ SECRET_KEY=<python3 -c "import secrets; print(secrets.token_urlsafe(48))">
 DATABASE_URL=postgresql+psycopg://smahie:REPLACE_WITH_A_STRONG_PASSWORD@127.0.0.1:5432/smahie
 SITE_URL=https://example.com
 SITE_INDEXING=false          # true only after docs/LAUNCH_CHECKLIST.md is complete
-SHOW_REVIEW_MARKERS=true
+SHOW_REVIEW_MARKERS=false    # true only for an internal content review
 SMTP_HOST=...  SMTP_FROM=...  CLINIC_NOTIFICATION_EMAIL=...
 ```
 
