@@ -37,6 +37,7 @@ FAQS: tuple[FAQ, ...] = (
         (
             f"Morning consultations are from {CLINIC.sessions[0].display} and evening "
             f"consultations are from {CLINIC.sessions[1].display}.",
+            *((CLINIC.weekly_closure,) if CLINIC.weekly_closure else ()),
             "Please call the clinic to check availability on a particular day.",
         ),
     ),

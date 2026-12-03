@@ -1,15 +1,17 @@
-{# "Send on WhatsApp" button shown after an appointment request.
+{# "Send on WhatsApp" button shown after an appointment request or a general question.
    Without JavaScript it opens WhatsApp with a general message; with JavaScript
-   (forms.js) the message is filled in with the details the patient just entered,
-   and WhatsApp opens by itself as soon as the request is saved.
+   (forms.js) WhatsApp opens with a prefilled message once the form is saved.
    The patient sends it from their own WhatsApp — the website never sends it. #}
 {% import "components/macros.html" as ui with context %}
-{% set wa_default = "Hello " ~ clinic.name ~ ", I have just sent an appointment request on your website." %}
+{% set wa_contact = page == "contact" %}
+{% set wa_subject = "a general question" if wa_contact else "an appointment request" %}
+{% set wa_default = "Hello " ~ clinic.name ~ ", I have just sent " ~ wa_subject ~ " on your website." %}
 <div class="whatsapp-send">
-  <p class="whatsapp-send__text">You can also send your request details to the clinic on WhatsApp.</p>
+  <p class="whatsapp-send__text">{% if wa_contact %}You can also follow up with the clinic on WhatsApp.{% else %}You can also send your request details to the clinic on WhatsApp.{% endif %}</p>
   <a class="btn-soc btn-soc--whatsapp" data-whatsapp-link data-whatsapp="{{ clinic.whatsapp_digits }}" data-clinic="{{ clinic.name }}"
+     {% if wa_contact %}data-whatsapp-contact-intro="{{ wa_default }}"{% endif %}
      href="https://wa.me/{{ clinic.whatsapp_digits }}?text={{ wa_default | urlencode }}" target="_blank" rel="noopener">
     {{ ui.icon('chat', size=20) }} Send on WhatsApp<span class="visually-hidden"> (opens WhatsApp in a new tab)</span>
   </a>
-  <p class="whatsapp-send__note" data-whatsapp-note hidden>Opening WhatsApp with your details filled in — just press Send. If it does not open, tap the button above.</p>
+  <p class="whatsapp-send__note" data-whatsapp-note hidden>Press Send in WhatsApp. Use the button above to reopen the draft.</p>
 </div>

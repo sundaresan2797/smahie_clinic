@@ -43,6 +43,7 @@
           <a class="btn-soc btn-soc--gold" href="/appointment">Request Appointment</a>
           <a class="aside-card__call" href="{{ clinic.tel_href }}">{{ ui.icon('phone', size=18) }} {{ clinic.phone_display }}</a>
           <dl class="hours-list hours-list--light">{% for s in clinic.sessions %}<div><dt>{{ s.label }}</dt><dd>{{ s.display }}</dd></div>{% endfor %}</dl>
+          {% if clinic.weekly_closure %}<p class="aside-card__small">{{ clinic.weekly_closure }}</p>{% endif %}
         </div>
         <nav class="aside-card" aria-labelledby="other-services">
           <h2 class="aside-card__title" id="other-services">Other services</h2>

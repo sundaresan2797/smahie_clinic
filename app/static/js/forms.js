@@ -92,9 +92,8 @@ function showAlert(form, message) {
   alert.hidden = !message;
 }
 
-// Builds the WhatsApp text from what the patient entered. The free-text
-// message is left out because it may contain health details.
-function whatsappMessage(form, clinicName) {
+// The appointment draft includes contact details and booking preferences.
+function appointmentWhatsappMessage(form, clinicName) {
   const value = (name) => form.elements[name]?.value?.trim() || '';
   const lines = [`Hello ${clinicName}, I have requested an appointment on your website.`, ''];
   const add = (label, text) => { if (text) lines.push(`${label}: ${text}`); };
@@ -118,17 +117,35 @@ function whatsappMessage(form, clinicName) {
   return lines.join('\n');
 }
 
+function contactWhatsappMessage(form, introduction) {
+  const lines = [introduction, ''];
+  const fields = [
+    ['Name', 'name'],
+    ['Mobile Number', 'phone'],
+    ['Email', 'email'],
+    ['Message', 'message'],
+  ];
+  fields.forEach(([label, name]) => {
+    const value = form.elements.namedItem(name)?.value.trim();
+    if (value) lines.push(`${label}: ${value}`);
+  });
+  return lines.join('\n');
+}
+
 function fillWhatsapp(form, success) {
   const link = $('[data-whatsapp-link]', success);
   if (!link?.dataset.whatsapp) return '';
-  const text = whatsappMessage(form, link.dataset.clinic || 'the clinic');
+  const contactIntro = link.dataset.whatsappContactIntro;
+  const text = contactIntro
+    ? contactWhatsappMessage(form, contactIntro)
+    : appointmentWhatsappMessage(form, link.dataset.clinic || 'the clinic');
   link.href = `https://wa.me/${link.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
   const note = $('[data-whatsapp-note]', success);
   if (note) note.hidden = false;
   return link.href;
 }
 
-// Opens WhatsApp in this tab as soon as the request is saved: a new tab would be
+// Opens WhatsApp in this tab as soon as the form is saved: a new tab would be
 // blocked as a pop-up because it no longer follows the click directly. The
 // address is switched to the confirmation page first, so Back returns there
 // instead of to an empty form.

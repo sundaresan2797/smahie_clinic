@@ -52,6 +52,7 @@
         <dl class="footer-hours">
           {% for s in clinic.sessions %}<div><dt>{{ s.label }}</dt><dd>{{ s.display }}</dd></div>{% endfor %}
         </dl>
+        {% if clinic.weekly_closure %}<p class="small mt-2 mb-0">{{ clinic.weekly_closure }}</p>{% endif %}
       </div>
     </div>
 

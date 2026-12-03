@@ -51,7 +51,13 @@
         <div class="fact-list__item" data-anim-child><dt>Speciality</dt><dd>{{ doctor.title }}</dd></div>
         {% if doctor.years_experience %}<div class="fact-list__item" data-anim-child><dt>Experience</dt><dd>{{ doctor.years_experience }} years</dd></div>{% endif %}
         <div class="fact-list__item" data-anim-child><dt>Clinic</dt><dd>{{ clinic.name }}, {{ clinic.area }}</dd></div>
-        <div class="fact-list__item" data-anim-child><dt>Consultation hours</dt><dd>{% for s in clinic.sessions %}<span>{{ s.label }}: {{ s.display }}</span>{% endfor %}</dd></div>
+        <div class="fact-list__item" data-anim-child>
+          <dt>Consultation hours</dt>
+          <dd>
+            {% for s in clinic.sessions %}<span>{{ s.label }}: {{ s.display }}</span>{% endfor %}
+            {% if clinic.weekly_closure %}<span class="fact-list__sub">{{ clinic.weekly_closure }}</span>{% endif %}
+          </dd>
+        </div>
         {% if doctor.registration_number %}<div class="fact-list__item" data-anim-child><dt>Registration</dt><dd>{{ doctor.registration }}{% if doctor.registration_council %}<span class="fact-list__sub">{{ doctor.registration_council }}</span>{% endif %}</dd></div>{% endif %}
         {% if doctor.languages %}<div class="fact-list__item" data-anim-child><dt>Languages</dt><dd>{{ doctor.languages | join(', ') }}</dd></div>{% endif %}
         {% if doctor.hospitals %}<div class="fact-list__item" data-anim-child><dt>Also consults at</dt><dd>{% for h in doctor.hospitals %}<span>{{ h }}</span>{% endfor %}</dd></div>{% endif %}

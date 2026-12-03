@@ -23,6 +23,7 @@
           <h2 class="aside-card__title">Prefer to call?</h2>
           <a class="aside-card__phone" href="{{ clinic.tel_href }}">{{ clinic.phone_display }}</a>
           <dl class="hours-list hours-list--light">{% for s in clinic.sessions %}<div><dt>{{ s.label }}</dt><dd>{{ s.display }}</dd></div>{% endfor %}</dl>
+          {% if clinic.weekly_closure %}<p class="aside-card__small">{{ clinic.weekly_closure }}</p>{% endif %}
           <p class="aside-card__small">{{ ui.icon('pin', size=16) }} {{ clinic.locality }}, {{ clinic.area }}, {{ clinic.city }}</p>
         </div>
         <div class="safety-note safety-note--compact">

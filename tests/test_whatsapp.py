@@ -1,4 +1,4 @@
-"""'Send on WhatsApp' button after an appointment request."""
+"""WhatsApp follow-ups after appointment requests and general questions."""
 
 from __future__ import annotations
 
@@ -35,11 +35,20 @@ def test_received_page_has_whatsapp_button_with_general_message(client):
     assert text == "Hello SMAHIE ORTHO CARE, I have just sent an appointment request on your website."
 
 
+def test_contact_confirmation_has_whatsapp_follow_up(client):
+    html = client.get("/contact?sent=1").text
+    start = html.index(WA_LINK) + len('href="')
+    url = html[start : html.index('"', start)]
+    assert parse_qs(urlsplit(url).query)["text"] == [
+        "Hello SMAHIE ORTHO CARE, I have just sent a general question on your website."
+    ]
+
+
 def test_whatsapp_number_is_listed_for_confirmation(review_client):
     assert "Confirm the WhatsApp number" in review_client.get("/contact").text
 
 
-@pytest.mark.parametrize("path", ["/appointment", "/appointment/received"])
+@pytest.mark.parametrize("path", ["/appointment", "/appointment/received", "/contact", "/contact?sent=1"])
 def test_button_hidden_when_no_whatsapp_number(client, monkeypatch, path):
     monkeypatch.setattr("app.core.templating.CLINIC", dataclasses.replace(CLINIC, whatsapp_e164=None))
     html = client.get(path).text

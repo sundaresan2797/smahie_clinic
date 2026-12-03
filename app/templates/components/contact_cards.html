@@ -33,6 +33,7 @@
       <dl class="hours-list">
         {% for s in clinic.sessions %}<div><dt>{{ s.label }}</dt><dd>{{ s.display }}</dd></div>{% endfor %}
       </dl>
+      {% if clinic.weekly_closure %}<p class="contact-card__note">{{ clinic.weekly_closure }}</p>{% endif %}
       {% if clinic.consultation_days %}<p class="contact-card__note">{{ clinic.consultation_days }}</p>
       {% else %}{{ ui.review("Consultation days to be confirmed") }}{% endif %}
     </li>

@@ -159,6 +159,48 @@ def test_appointment_form_submits_successfully(page: Page, live_server):
     expect(page.get_by_text("contact you to confirm the availability").first).to_be_visible()
 
 
+@pytest.mark.parametrize(
+    ("phone", "email"),
+    [("98400 12345", "karthik@example.com"), ("", "karthik@example.com"), ("98400 12345", "")],
+)
+def test_contact_question_opens_whatsapp_after_submission(page: Page, live_server, phone, email):
+    page.route(
+        "https://wa.me/**",
+        lambda route: route.fulfill(status=200, content_type="text/html", body="<title>WhatsApp stub</title>"),
+    )
+    page.goto(live_server + "/contact", wait_until="networkidle")
+    expect(page.locator("[data-whatsapp-hint]")).to_be_visible()
+    page.fill("#c-name", "Karthik Raman")
+    page.fill("#c-phone", phone)
+    page.fill("#c-email", email)
+    message = "Do you have parking near the clinic?\nIs it near A & B? நன்றி."
+    page.fill("#c-message", message)
+    page.locator("input[name=consent]").check()
+    with page.expect_response(lambda response: response.url.endswith("/api/contact")) as submitted:
+        page.get_by_role("button", name="Send Message").click()
+    assert submitted.value.ok
+
+    page.wait_for_url(re.compile(r"^https://wa\.me/"), timeout=8000)
+    url = urlsplit(page.url)
+    assert url.path == "/919445489809"
+    expected = [
+        "Hello SMAHIE ORTHO CARE, I have just sent a general question on your website.",
+        "",
+        "Name: Karthik Raman",
+    ]
+    if phone:
+        expected.append(f"Mobile Number: {phone}")
+    if email:
+        expected.append(f"Email: {email}")
+    expected.append(f"Message: {message}")
+    assert parse_qs(url.query)["text"] == ["\n".join(expected)]
+
+    page.go_back()
+    expect(page).to_have_url(live_server + "/contact?sent=1#contact-form")
+    expect(page.get_by_role("heading", name="Message sent")).to_be_visible()
+    expect(page.get_by_role("link", name="Send on WhatsApp")).to_be_visible()
+
+
 def test_selecting_time_selects_its_session(page: Page, live_server):
     page.goto(live_server + "/appointment", wait_until="networkidle")
     page.select_option("#preferred_time", "11:00")

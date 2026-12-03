@@ -61,6 +61,8 @@ class Clinic:
     consultation_days: str | None = None
     consultation_fee: str | None = None
 
+    weekly_closure: str | None = None
+
     @property
     def short_location(self) -> str:
         return f"{self.locality}, {self.area}, {self.city}"
@@ -207,6 +209,7 @@ CLINIC = Clinic(
     whatsapp_e164="+919445489809",
     street_address="4th Cross St, Phase-1, Thirumalai Nagar Annexe",
     postal_code="600096",
+    weekly_closure="Sunday is a Holiday.",
     # TODO(clinic): email, consultation_days, consultation_fee
 )
 

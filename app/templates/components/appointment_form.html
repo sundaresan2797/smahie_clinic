@@ -46,7 +46,7 @@ aria-describedby="{% if hint %}{{ name }}-hint {% endif %}{{ name }}-error"{% if
           <label for="preferred_date">Preferred date <span class="req" aria-hidden="true">*</span></label>
           <input class="input" type="date" id="preferred_date" name="preferred_date" required min="{{ min_date }}" max="{{ max_date }}"
                  value="{{ values.get('preferred_date', '') }}" {{ described('preferred_date', errors, hint=True) }}>
-          <p class="hint" id="preferred_date-hint">Within the next {{ max_days }} days.</p>
+          <p class="hint" id="preferred_date-hint">Within the next {{ max_days }} days.{% if clinic.weekly_closure %} {{ clinic.weekly_closure }}{% endif %}</p>
           {{ ui.field_error(errors, 'preferred_date') }}
         </div>
         <div class="field">

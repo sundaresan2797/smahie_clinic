@@ -5,15 +5,9 @@
 aria-describedby="{% if hint %}c-{{ name }}-hint {% endif %}{{ name }}-error"{% if errors.get(name) %} aria-invalid="true"{% endif %}
 {%- endmacro %}
 <div class="form-card" id="contact-form">
-  {% if sent %}
-  <div class="form-success" tabindex="-1" data-autofocus>
-    <span class="form-success__icon" aria-hidden="true">{{ ui.icon('check', size=34) }}</span>
-    <h2 class="form-success__title">Message sent</h2>
-    <p class="form-success__text">Thank you — your message has been sent. The clinic team will reply as soon as possible.</p>
-    <a class="btn-soc btn-soc--ghost btn-soc--sm" href="/contact">Send another message</a>
-  </div>
-  {% else %}
-  <form class="soc-form" method="post" action="/contact" novalidate data-ajax-form data-endpoint="/api/contact" data-require-one="phone,email">
+  {% if not sent %}
+  <form class="soc-form" method="post" action="/contact" novalidate data-ajax-form data-endpoint="/api/contact" data-require-one="phone,email"
+        data-success-url="/contact?sent=1#contact-form">
     <input type="hidden" name="form_token" value="{{ contact_token }}">
     <div class="hp-field" aria-hidden="true">
       <label for="contact-website">Leave this field empty</label>
@@ -62,13 +56,17 @@ aria-describedby="{% if hint %}c-{{ name }}-hint {% endif %}{{ name }}-error"{% 
         <span data-submit-label>Send Message</span>
         <span class="btn-soc__icon">{{ ui.icon('arrow-right', size=16) }}</span>
       </button>
+      {% if clinic.whatsapp_digits %}
+      <p class="form-submit__note js-only" data-whatsapp-hint>{{ ui.icon('chat', size=16) }} After you send your question, WhatsApp opens with your name, mobile number, email and message filled in. Review the details and press Send in WhatsApp.</p>
+      {% endif %}
     </div>
   </form>
-  <div class="form-success" data-form-success hidden tabindex="-1">
+  {% endif %}
+  <div class="form-success" tabindex="-1" {% if sent %}data-autofocus{% else %}data-form-success hidden{% endif %}>
     <span class="form-success__icon" aria-hidden="true">{{ ui.icon('check', size=34) }}</span>
     <h2 class="form-success__title">Message sent</h2>
-    <p class="form-success__text" data-form-success-text></p>
+    <p class="form-success__text" data-form-success-text>Thank you — your message has been sent. The clinic team will reply as soon as possible.</p>
+    {% if clinic.whatsapp_digits %}{% include "components/whatsapp_send.html" %}{% endif %}
     <a class="btn-soc btn-soc--ghost btn-soc--sm" href="/contact">Send another message</a>
   </div>
-  {% endif %}
 </div>

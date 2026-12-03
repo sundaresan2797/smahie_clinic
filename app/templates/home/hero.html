@@ -24,7 +24,10 @@
         </div>
         <div class="hero__meta-item">
           <dt>{{ ui.icon('clock', size=16) }} Consultation hours</dt>
-          <dd>{% for s in clinic.sessions %}<span>{{ s.display }}</span>{% endfor %}</dd>
+          <dd>
+            {% for s in clinic.sessions %}<span>{{ s.display }}</span>{% endfor %}
+            {% if clinic.weekly_closure %}<span class="small mt-1">{{ clinic.weekly_closure }}</span>{% endif %}
+          </dd>
         </div>
       </dl>
     </div>
