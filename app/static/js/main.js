@@ -1,5 +1,6 @@
 // Entry point. Vendor scripts (Bootstrap, GSAP, Lenis) load first with `defer`;
 // this module runs after them. Homepage-only code is loaded on demand.
+import { inject } from '../vendor/vercel/analytics.mjs';
 import { initAnimations } from './animations.js';
 import { initForms } from './forms.js';
 import { initGallery } from './gallery.js';
@@ -8,6 +9,9 @@ import { initNavigation } from './navigation.js';
 import { initReviews } from './reviews.js';
 import { initAnchors, initSmoothScroll } from './scroll.js';
 import { initUtilities } from './utils.js';
+
+// Initialize Vercel Web Analytics
+inject();
 
 const root = document.documentElement;
 const motion = initAnimations();

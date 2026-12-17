@@ -16,6 +16,7 @@ const files = [
   ["gsap/dist/ScrollTrigger.min.js", "vendor/gsap/ScrollTrigger.min.js"],
   ["gsap/dist/SplitText.min.js", "vendor/gsap/SplitText.min.js"],
   ["lenis/dist/lenis.min.js", "vendor/lenis/lenis.min.js"],
+  ["@vercel/analytics/dist/index.mjs", "vendor/vercel/analytics.mjs"],
   ["@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", "fonts/manrope-latin-wght-normal.woff2"],
   ["@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2", "fonts/manrope-latin-ext-wght-normal.woff2"],
   ["@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2", "fonts/playfair-display-latin-wght-normal.woff2"],
