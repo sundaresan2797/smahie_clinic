@@ -63,6 +63,9 @@
   {% for block in meta.jsonld %}
   <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ block | tojson }}</script>
   {% endfor %}
+
+  {# Vercel Web Analytics #}
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
